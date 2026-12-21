@@ -613,6 +613,8 @@ model Application {
   sector        String?
   incomes       Json?
   banks         Json?
+  /// Auto loan only: { condition: "new" | "used", make, model, year, powerHp }
+  vehicle       Json?
 
   orgs ApplicationOrg[]
 

@@ -199,6 +199,7 @@ function AppBlocks({ app }: { app: Application }) {
         ['მოთხოვნილი თანხა', money(a.Amount, a.Currency)],
       ]),
     ],
+    ...(a.Vehicle ? [['ავტომობილი', kv([['მდგომარეობა', a.Vehicle.Condition === 'new' ? 'ახალი' : 'მეორადი'], ['მარკა, მოდელი', `${a.Vehicle.Make} ${a.Vehicle.Model}`], ['გამოშვების წელი', String(a.Vehicle.Year)], ['სიმძლავრე', `${a.Vehicle.PowerHp} ცხ.ძ.`]])] as [string, React.ReactNode]] : []),
   ];
   return (
     <div className="adet">
@@ -265,6 +266,7 @@ function AppDialog({ app, onClose }: { app: Application; onClose: () => void }) 
       </p>
       <div className="view-body">
         {sec('საკრედიტო ისტორია', [['სტატუსი', app.CreditHistory]])}
+        {app.Vehicle && sec('ავტომობილი', [['მდგომარეობა', app.Vehicle.Condition === 'new' ? 'ახალი' : 'მეორადი'], ['მარკა, მოდელი', `${app.Vehicle.Make} ${app.Vehicle.Model}`], ['გამოშვების წელი', String(app.Vehicle.Year)], ['სიმძლავრე', `${app.Vehicle.PowerHp} ცხ.ძ.`]])}
         {sec('ფინანსური მდგომარეობა', [['საქმიანობის სფერო', app.Sector], ...(app.Incomes ?? []).map((i): [string, string] => [i.Src, `${fmt(i.Amount)} ₾`]), ['ჯამური თვიური შემოსავალი', `${fmt(total)} ₾`], ['ბანკის სერვისები', banks]])}
         {sec('ორგანიზაციები', app.Orgs.map((o): [string, React.ReactNode] => [o.Organization.NameKa, <span className={`st ${o.Status}`}>{st(o.Status)?.PartnerLabel ?? o.Status}</span>]))}
         {sec('პირადი მონაცემები', [

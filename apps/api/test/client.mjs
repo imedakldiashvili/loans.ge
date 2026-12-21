@@ -66,6 +66,26 @@ ok((await call('POST', '/client/application/add', { ...body, Amount: 7000, Organ
 const add2 = await call('POST', '/client/application/add', await withCode({ ...body, Amount: 7000, OrganizationIDs: [accepting[0].ID] }));
 ok(add2.status === 200, 'second application with the account phone and a new code', add2.json);
 
+// ── auto loan: the vehicle is required there and kept; the other loans drop it
+const auto = await prisma.productType.findFirst({ where: { code: 'auto_loan' } });
+const autoOrg = orgs.find((o) => o.IsPartner && o.ProductTypes.some((x) => x.ProductTypeID === Number(auto.id)));
+const vehicle = { Condition: 'used', Make: 'Toyota', Model: 'Prius', Year: 2015, PowerHp: 136 };
+if (autoOrg) {
+  const autoBody = { ...body, ProductTypeID: Number(auto.id), Amount: 5000, OrganizationIDs: [autoOrg.ID] };
+  const noCar = await call('POST', '/client/application/add', await withCode(autoBody));
+  ok(noCar.status === 400 && noCar.json.Error.Details.some((d) => d.Field === 'Vehicle'), 'auto loan without the vehicle → 400', noCar.json);
+  const badYear = await call('POST', '/client/application/add', await withCode({ ...autoBody, Vehicle: { ...vehicle, Year: 1900 } }));
+  ok(badYear.status === 400, 'auto loan: a year before 1950 → 400');
+  const car = await call('POST', '/client/application/add', await withCode({ ...autoBody, Vehicle: vehicle }));
+  ok(car.status === 200, 'auto loan with the vehicle sent', car.json);
+  const carDet = (await call('GET', `/client/application/detail/${car.json.Data.ID}/${car.json.Data.UID}`)).json.Data;
+  ok(Object.entries(vehicle).every(([k, v]) => carDet.Vehicle?.[k] === v), 'auto loan: the vehicle comes back as sent', carDet.Vehicle);
+  // out of the way of the counts below
+  await prisma.application.update({ where: { id: BigInt(car.json.Data.ID) }, data: { isDeleted: true } });
+}
+const plain = await prisma.application.findFirst({ where: { id: BigInt(add2.json.Data.ID) } });
+ok(plain.vehicle === null, 'consumer loan: no vehicle kept');
+
 // ── my applications
 const active = (await call('POST', '/client/application/find/1/10', { Filter: { State: 'active' } })).json.Data;
 ok(active.TotalCount === 2 && active.Counts.Active === 2 && active.Counts.Done === 0, 'find: 2 active, 0 done', active.Counts);

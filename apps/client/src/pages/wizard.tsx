@@ -7,7 +7,7 @@ import { CATEGORIES, OrgLogo, useRefs, useSession } from '../session';
 import { Chevron, fmt, fmtPhone, money } from '../ui';
 import { AmountPicker, Start } from './home';
 
-// Application wizard (prototype #wizard): amount and organisations → credit history → sector → incomes → banks → personal data.
+// Application wizard (prototype #wizard): amount and organisations → (auto loan: the vehicle) → credit history → sector → incomes → banks → personal data.
 // Personal data needs a login (the application belongs to the account); the phone is confirmed with an SMS code
 // unless it is the account's own phone. POST /client/application/add.
 
@@ -18,7 +18,12 @@ export interface Sent {
   orgs: number;
 }
 
-const STEPS = 6;
+/** The steps in order; the auto loan has one more — the vehicle — right after the amount. */
+type StepKey = 'amount' | 'vehicle' | 'credit' | 'sector' | 'incomes' | 'banks' | 'personal';
+const AUTO_LOAN = 'auto_loan';
+const stepsFor = (code: string): StepKey[] => ['amount', ...(code === AUTO_LOAN ? (['vehicle'] as const) : []), 'credit', 'sector', 'incomes', 'banks', 'personal'];
+/** Makes offered in the vehicle step (any other can be typed). */
+const MAKES = ['Toyota', 'Mercedes-Benz', 'BMW', 'Hyundai', 'Lexus', 'Ford', 'Honda', 'Kia', 'Nissan', 'Volkswagen', 'Subaru', 'Mitsubishi', 'Audi', 'Chevrolet', 'Opel', 'Mazda', 'Jeep', 'Porsche', 'Tesla', 'BYD'];
 
 export function Wizard({ start, onSent }: { start: Start; onSent: (s: Sent) => void }) {
   const { me } = useSession();
@@ -38,6 +43,13 @@ export function Wizard({ start, onSent }: { start: Start; onSent: (s: Sent) => v
   const [p, setP] = useState({ pid: '', first: '', last: '', dob: '', city: '', district: '', village: '', phone: '' });
   const [otp, setOtp] = useState(false);
   const pt = start.productType;
+  const steps = stepsFor(pt.Code);
+  const STEPS = steps.length;
+  const key = steps[step - 1];
+  const [car, setCar] = useState({ condition: '', make: '', model: '', year: '', powerHp: '' });
+  const thisYear = new Date().getFullYear();
+  const carYear = Number(car.year);
+  const carPower = Number(car.powerHp);
 
   const total = Object.values(incomes).reduce((t, v) => t + (Number(v) || 0), 0);
   const cityDistricts = refs.districts.filter((d) => String(d.CityID) === p.city);
@@ -50,13 +62,16 @@ export function Wizard({ start, onSent }: { start: Start; onSent: (s: Sent) => v
     setOrgs((x) => x.filter((id) => accepting.some((o) => o.ID === id)));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [amt.amount]);
-  const valid = (n: number) =>
-    n === 1 ? amt.amount > 0 && orgs.length > 0
-    : n === 2 ? !!credit
-    : n === 3 ? !!sector
-    : n === 4 ? Object.keys(incomes).length > 0
-    : n === 5 ? true // banks are optional
+  const valid = (n: number) => {
+    const k = steps[n - 1];
+    return k === 'amount' ? amt.amount > 0 && orgs.length > 0
+    : k === 'vehicle' ? !!car.condition && !!car.make.trim() && !!car.model.trim() && Number.isInteger(carYear) && carYear >= 1950 && carYear <= thisYear + 1 && Number.isInteger(carPower) && carPower >= 1 && carPower <= 2000
+    : k === 'credit' ? !!credit
+    : k === 'sector' ? !!sector
+    : k === 'incomes' ? Object.keys(incomes).length > 0
+    : k === 'banks' ? true // banks are optional
     : /^\d{11}$/.test(p.pid) && !!p.first.trim() && !!p.last.trim() && !!p.dob && !!p.city && /^5\d{8}$/.test(p.phone);
+  };
 
   // personal data needs an account: ask to log in, then fill from the profile
   useEffect(() => {
@@ -94,6 +109,7 @@ export function Wizard({ start, onSent }: { start: Start; onSent: (s: Sent) => v
   const body = (code?: { ref: Ref; code: string }) => ({
     ProductTypeID: pt.ID, Amount: amt.amount, Currency: amt.currency, CreditHistory: credit, Sector: sector,
     Incomes: Object.entries(incomes).map(([Src, v]) => ({ Src, Amount: Number(v) || 0 })), Banks: banks, OrganizationIDs: orgs,
+    Vehicle: steps.includes('vehicle') ? { Condition: car.condition, Make: car.make.trim(), Model: car.model.trim(), Year: carYear, PowerHp: carPower } : null,
     Pid: p.pid, FirstName: p.first.trim(), LastName: p.last.trim(), BirthDate: p.dob, Phone: p.phone,
     CityID: Number(p.city), DistrictID: p.district ? Number(p.district) : null, Village: p.village.trim() || null,
     ...(code ? { Otp: { ID: code.ref.ID, UID: code.ref.UID, Code: code.code } } : {}),
@@ -163,19 +179,63 @@ export function Wizard({ start, onSent }: { start: Start; onSent: (s: Sent) => v
         </div>
         <div className="wz-head">{nav('head')}</div>
         <div className="wz-body">
-          {step === 2 && (
+          {key === 'vehicle' && (
+            <div className="wz-panel">
+              <h2 className="sec-title">{up(t('ავტომობილის მონაცემები'))}</h2>
+              <div className="wz-form">
+                <div className="opt-list opt-inline" role="radiogroup" aria-label={t('ავტომობილი')}>
+                  {[
+                    ['new', 'ახალი'],
+                    ['used', 'მეორადი'],
+                  ].map(([v, label]) => (
+                    <label key={v} className="opt-row">
+                      <input type="radio" name="carCondition" checked={car.condition === v} onChange={() => setCar({ ...car, condition: v })} />
+                      <i />
+                      {t(label)}
+                    </label>
+                  ))}
+                </div>
+                <div className="f-grid">
+                  <div className="f">
+                    <label htmlFor="carMake">{t('მარკა')}</label>
+                    <input type="text" id="carMake" list="carMakes" maxLength={60} autoComplete="off" placeholder="Toyota" value={car.make} onChange={(e) => setCar({ ...car, make: e.target.value })} />
+                    <datalist id="carMakes">
+                      {MAKES.map((m) => (
+                        <option key={m} value={m} />
+                      ))}
+                    </datalist>
+                  </div>
+                  <div className="f">
+                    <label htmlFor="carModel">{t('მოდელი')}</label>
+                    <input type="text" id="carModel" maxLength={60} autoComplete="off" placeholder="Prius" value={car.model} onChange={(e) => setCar({ ...car, model: e.target.value })} />
+                  </div>
+                  <div className="f">
+                    <label htmlFor="carYear">{t('გამოშვების წელი')}</label>
+                    <input type="text" id="carYear" inputMode="numeric" maxLength={4} placeholder={String(thisYear - 5)} value={car.year} onChange={(e) => setCar({ ...car, year: e.target.value.replace(/\D/g, '').slice(0, 4) })} />
+                    {car.year.length === 4 && (carYear < 1950 || carYear > thisYear + 1) && <span className="f-err">{`1950 – ${thisYear + 1}`}</span>}
+                  </div>
+                  <div className="f">
+                    <label htmlFor="carPower">{t('სიმძლავრე (ცხ.ძ.)')}</label>
+                    <input type="text" id="carPower" inputMode="numeric" maxLength={4} placeholder="150" value={car.powerHp} onChange={(e) => setCar({ ...car, powerHp: e.target.value.replace(/\D/g, '').slice(0, 4) })} />
+                    {!!car.powerHp && (carPower < 1 || carPower > 2000) && <span className="f-err">1 – 2000</span>}
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+          {key === 'credit' && (
             <div className="wz-panel">
               <h2 className="sec-title">{up(t('საკრედიტო ისტორია'))}</h2>
               <div className="wz-form">{radios('credit', refs.creditHistory, credit, setCredit)}</div>
             </div>
           )}
-          {step === 3 && (
+          {key === 'sector' && (
             <div className="wz-panel">
               <h2 className="sec-title">{up(t('საქმიანობის სფერო'))}</h2>
               <div className="wz-form">{radios('sector', refs.sectors, sector, setSector)}</div>
             </div>
           )}
-          {step === 4 && (
+          {key === 'incomes' && (
             <div className="wz-panel">
               <h2 className="sec-title">{up(t('შემოსავლის წყარო'))}</h2>
               <div className="wz-form">
@@ -215,7 +275,7 @@ export function Wizard({ start, onSent }: { start: Start; onSent: (s: Sent) => v
               </div>
             </div>
           )}
-          {step === 5 && (
+          {key === 'banks' && (
             <div className="wz-panel">
               <h2 className="sec-title">{up(t('რომელი ბანკის სერვისებით სარგებლობთ'))}</h2>
               <div className="wz-form">
@@ -232,7 +292,7 @@ export function Wizard({ start, onSent }: { start: Start; onSent: (s: Sent) => v
               </div>
             </div>
           )}
-          {step === 1 && (
+          {key === 'amount' && (
             <div className="wz-panel">
               <h2 className="sec-title">{up(t('სესხის თანხა'))}</h2>
               <div className="wz-form wz-form-wide">
@@ -311,7 +371,7 @@ export function Wizard({ start, onSent }: { start: Start; onSent: (s: Sent) => v
               </div>
             </div>
           )}
-          {step === 6 && (
+          {key === 'personal' && (
             <div className="wz-panel">
               <h2 className="sec-title">{up(t('პირადი მონაცემები'))}</h2>
               <div className="wz-form">

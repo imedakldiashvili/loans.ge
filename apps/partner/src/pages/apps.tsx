@@ -29,6 +29,8 @@ interface Application {
   Sector: string | null;
   Incomes: { Src: string; Amount: number }[] | null;
   Banks: ({ Name: string; Services?: string[] } | string)[] | null;
+  /** auto loan: the vehicle to buy */
+  Vehicle?: { Condition: 'new' | 'used'; Make: string; Model: string; Year: number; PowerHp: number } | null;
   CreatedOn: string;
 }
 interface OfferRow {
@@ -509,6 +511,8 @@ function AppDetail({ d, st, bottom }: { d: Detail; st: (k: string) => StatusRow 
       ['მოთხოვნილი თანხა', money(a.Amount, a.Currency)],
     ]),
   );
+  // auto loan: the vehicle the customer wants to buy
+  if (a.Vehicle) sec('ავტომობილი', kv([['მდგომარეობა', a.Vehicle.Condition === 'new' ? 'ახალი' : 'მეორადი'], ['მარკა, მოდელი', `${a.Vehicle.Make} ${a.Vehicle.Model}`], ['გამოშვების წელი', String(a.Vehicle.Year)], ['სიმძლავრე', `${a.Vehicle.PowerHp} ცხ.ძ.`]]));
   return (
     <>
       <div className="dgrid">{secs.map((x, i) => block(x, i === 0))}</div>

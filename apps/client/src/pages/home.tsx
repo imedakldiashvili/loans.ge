@@ -5,8 +5,9 @@ import { api } from '../api';
 import { CATEGORIES, OrgLogo, ProductType, useRefs } from '../session';
 import { fmt } from '../ui';
 import logo from '../logo.svg';
+import { ProductCarousel } from './products';
 
-// Home page (prototype hero, #how, .advsec), quick form, partners / terms / about pages.
+// Home page (prototype hero, #how, products carousel, .advsec), quick form, partners / terms / about pages.
 
 export interface Start {
   productType: ProductType;
@@ -269,6 +270,8 @@ export function Home({ onStart, onNew, purpose }: { onStart: (s: Start) => void;
           </div>
         </div>
       </section>
+      {/* every loan with its picture and text, in a carousel; a card starts the application with that loan */}
+      <ProductCarousel onStart={onStart} />
       <section className="advsec">
         <div className="wrap">
           <h2 className="sec-title">{up(t('უპირატესობები'))}</h2>

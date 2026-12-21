@@ -15,6 +15,8 @@ import { EventsService } from '../events/events';
 // The customer may accept an offer, decline / cancel per organisation, or close the whole application.
 
 const PAGE_MAX = 50;
+/** product type code of the auto loan — its application also carries the vehicle */
+const AUTO_LOAN = 'auto_loan';
 const me = () => {
   const id = currentUserId();
   if (!id) throw new AppError('UNAUTHORIZED', 'საჭიროა ავტორიზაცია');
@@ -35,6 +37,17 @@ const addSchema = z.object({
   sector: z.string().trim().min(1, 'აირჩიე საქმიანობის სფერო'),
   incomes: z.array(z.object({ src: z.string().trim().min(1), amount: z.number().min(0) })).min(1, 'მინიმუმ ერთი შემოსავლის წყარო'),
   banks: z.array(z.string().trim().min(1)).default([]),
+  /** auto loan only (required there, dropped for the other loans): the vehicle to buy */
+  vehicle: z
+    .object({
+      condition: z.enum(['new', 'used'], { message: 'აირჩიე: ახალი ან მეორადი' }),
+      make: z.string().trim().min(1, 'მიუთითე მარკა').max(60),
+      model: z.string().trim().min(1, 'მიუთითე მოდელი').max(60),
+      year: z.coerce.number().int().min(1950, 'წელი 1950-დან').max(new Date().getFullYear() + 1, 'წელი მომავალში'),
+      powerHp: z.coerce.number().int().min(1, 'მიუთითე სიმძლავრე').max(2000, 'მაქსიმუმ 2000 ცხ.ძ.'),
+    })
+    .nullable()
+    .default(null),
   organizationIds: z.array(z.coerce.bigint()).min(1, 'აირჩიე მინიმუმ ერთი ორგანიზაცია'),
   pid: z.string().trim().regex(/^\d{11}$/, '11 ციფრი'),
   firstName: z.string().trim().min(1).max(60),
@@ -113,6 +126,8 @@ export class ClientApplicationService {
 
     const pt = await this.prisma.productType.findFirst({ where: { id: d.productTypeId, isDeleted: false, isEnable: true } });
     if (!pt) throw validation([{ field: 'ProductTypeID', message: 'პროდუქტი ვერ მოიძებნა' }]);
+    const vehicle = pt.code === AUTO_LOAN ? d.vehicle : null;
+    if (pt.code === AUTO_LOAN && !vehicle) throw validation([{ field: 'Vehicle', message: 'შეავსე ავტომობილის მონაცემები' }]);
     if (d.amount < Number(pt.minAmount) || d.amount > Number(pt.maxAmount)) throw validation([{ field: 'Amount', message: `თანხა ${Number(pt.minAmount)}–${Number(pt.maxAmount)}` }]);
     if (!(await this.prisma.currency.count({ where: { code: d.currency, isDeleted: false, isEnable: true } }))) throw validation([{ field: 'Currency', message: 'უცნობი ვალუტა' }]);
     if (!(await this.prisma.city.count({ where: { id: d.cityId, isDeleted: false } }))) throw validation([{ field: 'CityID', message: 'ქალაქი ვერ მოიძებნა' }]);
@@ -147,6 +162,7 @@ export class ClientApplicationService {
           pid: d.pid, firstName: d.firstName, lastName: d.lastName, birthDate: d.birthDate, phone, email: user.email,
           cityId: d.cityId, districtId: d.districtId, village: d.village,
           creditHistory: d.creditHistory, sector: d.sector, incomes: d.incomes, banks: d.banks,
+          vehicle: vehicle ?? Prisma.JsonNull,
         },
       });
       for (const o of orgs) {
