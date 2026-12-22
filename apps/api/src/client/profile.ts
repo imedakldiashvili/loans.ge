@@ -7,6 +7,7 @@ import { parse } from '../core/crud';
 import { AppError, conflict, notFound, validation } from '../core/errors';
 import { PrismaService } from '../core/prisma.service';
 import { currentContext } from '../core/request-context';
+import { lendRanges } from './lend-ranges';
 
 // Client gateway — the customer's own profile (prototype loans-ge.html cabinet → პროფილი).
 // Account: e-mail (login), user name, mobile (changed with an SMS code); personal data and location.
@@ -136,6 +137,12 @@ export class PublicStatsController {
       this.prisma.organization.count({ where: { isDeleted: false, isEnable: true, isPartner: true } }),
     ]);
     return { applications, customers, organizations };
+  }
+
+  /** Which amounts every organisation lends, by its offer cards — the wizard drops the ones that cannot lend the chosen amount. */
+  @Get('lendRanges')
+  lendRanges() {
+    return lendRanges(this.prisma);
   }
 }
 

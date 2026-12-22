@@ -142,6 +142,15 @@ await prisma.organizationProductType.update({ where: { id: link.id }, data: { ma
 const tooMuch = await call('POST', '/client/application/add', await withCode({ ...body, OrganizationIDs: [accepting[0].ID] }));
 ok(tooMuch.status === 400 && tooMuch.json.Error.Details.some((d) => d.Field === 'OrganizationIDs'), 'amount above what the organisation lends → 400', tooMuch.json);
 await prisma.organizationProductType.update({ where: { id: link.id }, data: { maxAmount: link.maxAmount } });
+// … and by its own offer cards: an amount or a currency none of them covers
+const lend = (await call('GET', '/public/stats/lendRanges')).json.Data;
+const own = lend.filter((r) => r.OrganizationID === accepting[0].ID && r.ProductTypeID === Number(pt.id));
+ok(own.length > 0 && own.every((r) => r.MaxAmt >= r.MinAmt && Object.keys(r).sort().join() === 'Currency,MaxAmt,MinAmt,OrganizationID,ProductTypeID'), 'public lend ranges: the amounts only', own);
+const below = Math.min(...own.filter((r) => r.Currency === 'GEL').map((r) => r.MinAmt)) - 100;
+const tooLittle = await call('POST', '/client/application/add', await withCode({ ...body, Amount: below, OrganizationIDs: [accepting[0].ID] }));
+ok(below >= Number(pt.minAmount) && tooLittle.status === 400 && tooLittle.json.Error.Details.some((d) => d.Field === 'OrganizationIDs'), 'amount no offer card covers → 400', { below, r: tooLittle.json });
+const noCur = await call('POST', '/client/application/add', await withCode({ ...body, Currency: 'EUR', OrganizationIDs: [accepting[0].ID] }));
+ok(!own.some((r) => r.Currency === 'EUR') && noCur.status === 400 && noCur.json.Error.Details.some((d) => d.Field === 'OrganizationIDs'), 'currency no offer card has → 400', noCur.json);
 const add3 = await call('POST', '/client/application/add', await withCode({ ...body, Amount: 8000, OrganizationIDs: accepting.slice(0, 3).map((o) => o.ID) }));
 const app3 = (await call('GET', `/client/application/detail/${add3.json.Data.ID}/${add3.json.Data.UID}`)).json.Data;
 const [p1, p2, p3] = app3.Orgs;

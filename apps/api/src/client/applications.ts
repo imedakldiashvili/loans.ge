@@ -1,5 +1,5 @@
 import { Body, Controller, Get, Injectable, Param, ParseIntPipe, Post, Put } from '@nestjs/common';
-import { isVehicleModel, VEHICLE_MAKES } from '@loans/shared';
+import { isVehicleModel, lendsAmount, VEHICLE_MAKES } from '@loans/shared';
 import { Prisma } from '@prisma/client';
 import { z } from 'zod';
 import { parseLogin } from '../auth/auth.service';
@@ -10,6 +10,7 @@ import { PrismaService } from '../core/prisma.service';
 import { currentContext, currentUserId } from '../core/request-context';
 import { StatusConfigService } from '../core/status-config';
 import { EventsService } from '../events/events';
+import { lendRanges } from './lend-ranges';
 
 // Client gateway — the customer's own applications (prototype loans-ge.html: wizard, cabinet, compare).
 // An application goes to several organisations; each organisation has its own record and status.
@@ -151,7 +152,10 @@ export class ClientApplicationService {
       },
       select: { id: true },
     });
-    if (orgs.length !== ids.length) throw validation([{ field: 'OrganizationIDs', message: 'ორგანიზაცია ამ პროდუქტზე ან ამ თანხაზე განაცხადს არ იღებს' }]);
+    // and whose own offer cards, if it has any for this product, cover the amount in this currency
+    const ranges = await lendRanges(this.prisma, { organizationId: { in: ids }, productTypeId: pt.id });
+    const lends = orgs.every((o) => lendsAmount(ranges.filter((r) => r.OrganizationID === Number(o.id)), d.amount, d.currency));
+    if (orgs.length !== ids.length || !lends) throw validation([{ field: 'OrganizationIDs', message: 'ორგანიზაცია ამ პროდუქტზე ან ამ თანხაზე განაცხადს არ იღებს' }]);
 
     const m = await this.statuses.machine();
     const initial = await this.initialStatus();

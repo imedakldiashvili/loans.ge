@@ -6,7 +6,8 @@ import { OtpModal, useAskLogin } from '../auth';
 import { CATEGORIES, OrgLogo, useRefs, useSession } from '../session';
 import { Chevron, fmt, fmtPhone, money } from '../ui';
 import { AmountPicker, Start } from './home';
-import { isVehicleModel, VEHICLE_MAKES, VEHICLE_MODELS, VEHICLE_POPULAR_MAKES } from '@loans/shared';
+import { useQuery } from '@tanstack/react-query';
+import { isVehicleModel, LendRange, lendsAmount, VEHICLE_MAKES, VEHICLE_MODELS, VEHICLE_POPULAR_MAKES } from '@loans/shared';
 
 // Application wizard (prototype #wizard): amount and organisations → (auto loan: the vehicle) → credit history → sector → incomes → banks → personal data.
 // Personal data needs a login (the application belongs to the account); the phone is confirmed with an SMS code
@@ -69,15 +70,16 @@ export function Wizard({ start, onSent }: { start: Start; onSent: (s: Sent) => v
 
   const total = Object.values(incomes).reduce((t, v) => t + (Number(v) || 0), 0);
   const cityDistricts = refs.districts.filter((d) => String(d.CityID) === p.city);
-  // only organisations that take this loan and lend this amount
+  // only organisations that take this loan and lend this amount: within the admin's limits and the organisation's own offer cards
+  const ranges = useQuery({ queryKey: ['public', 'lendRanges'], queryFn: () => api<(LendRange & { OrganizationID: number; ProductTypeID: number })[]>('GET', '/public/stats/lendRanges'), staleTime: 60_000 }).data;
   const lends = (x: { MinAmount: number | string | null; MaxAmount: number | string | null }) => (x.MinAmount === null || Number(x.MinAmount) <= amt.amount) && (x.MaxAmount === null || Number(x.MaxAmount) >= amt.amount);
-  const accepting = refs.organizations.filter((o) => o.IsPartner && o.ProductTypes.some((x) => x.ProductTypeID === pt.ID && lends(x)));
+  const accepting = refs.organizations.filter((o) => o.IsPartner && o.ProductTypes.some((x) => x.ProductTypeID === pt.ID && lends(x)) && lendsAmount((ranges ?? []).filter((r) => r.OrganizationID === o.ID && r.ProductTypeID === pt.ID), amt.amount, amt.currency));
   const bankList = refs.organizations.filter((o) => o.Category === 'bank');
-  // a changed amount: drop the organisations that no longer lend it
+  // a changed amount or currency: drop the organisations that no longer lend it
   useEffect(() => {
     setOrgs((x) => x.filter((id) => accepting.some((o) => o.ID === id)));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [amt.amount]);
+  }, [amt.amount, amt.currency, ranges]);
   const valid = (n: number) => {
     const k = steps[n - 1];
     return k === 'amount' ? amt.amount > 0 && orgs.length > 0
