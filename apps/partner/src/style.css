@@ -133,8 +133,9 @@
   .steps th, .steps td { padding: 8px 12px; text-align: right; white-space: nowrap; } .steps th:first-child, .steps td:first-child { text-align: left; }
   .steps thead th { position: sticky; top: 0; background: var(--bg-soft); color: var(--muted); font-size: 12px; font-weight: 600; white-space: normal; vertical-align: bottom; }
   .steps tbody tr { border-top: 1px solid var(--line); } .steps tbody th { font-weight: 600; } .steps td.hi { font-weight: 600; }
+  .steps tr.band th { background: var(--bg-soft); color: var(--green); font-weight: 700; } .steps tr.band span { margin-left: 10px; color: var(--muted); font-weight: 400; font-size: 12px; }
   .steps > small { color: var(--muted); font-size: 12px; }
-  @media (max-width: 640px) { .det.cards:has(.steps) { padding-inline: 16px; } .steps th, .steps td { padding: 8px 8px; } .steps th:nth-child(3), .steps td:nth-child(3) { display: none; } }   /* a phone: without the costs, so that the total fits */
+  @media (max-width: 640px) { .det.cards:has(.steps) { padding-inline: 16px; } .steps th, .steps td { padding: 8px 6px; } .steps table { font-size: 12px; } .steps thead th { font-size: 11px; } .steps tbody tr:not(.band) th { position: sticky; left: 0; background: var(--card); } }   /* a phone: the amount stays in view while the table is scrolled sideways */
   .topbtn { justify-self: end; }
   .topbtns { justify-self: end; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
   /* cards from an Excel file: what the file would change */

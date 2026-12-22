@@ -12,6 +12,10 @@ const phone = `5${stamp}`;
 // ── public: home numbers, organisations with the product types they accept
 const stats = (await call('GET', '/public/stats/summary')).json.Data;
 ok(stats.Applications > 0 && stats.Organizations > 0, 'public stats: applications / organisations', stats);
+const terms = (await call('GET', '/public/stats/offerTerms')).json.Data;
+const liveCards = await prisma.partnerOfferCard.findMany({ where: { isDeleted: false, isEnable: true, product: { isDeleted: false, isEnable: true, productType: { isDeleted: false, isEnable: true }, organization: { isDeleted: false, isEnable: true, isPartner: true } } } });
+ok(terms.length > 0 && terms.length === liveCards.length, 'public offer terms: only the enabled cards', { terms: terms.length, cards: liveCards.length });
+ok(terms.every((x) => x.Rate > 0 && x.ProductTypeID && Object.keys(x).sort().join() === 'Currency,FeePct,InsPct,MaxAmt,MaxM,MinAmt,MinM,PayType,ProductTypeID,Rate'), 'public offer terms: no organisation and nothing else', terms[0]);
 const pt = await prisma.productType.findFirst({ where: { code: 'consumer_loan' } });
 const orgs = (await call('POST', '/public/organization/find/1/100', {})).json.Data.Items;
 const accepting = orgs.filter((o) => o.IsPartner && o.ProductTypes.some((x) => x.ProductTypeID === Number(pt.id)));

@@ -137,5 +137,26 @@ export class PublicStatsController {
     ]);
     return { applications, customers, organizations };
   }
+
+  /** Terms of the partners' enabled offer cards, to count payments on the home page: only what the count needs, no organisation. */
+  @Get('offerTerms')
+  async offerTerms() {
+    const cards = await this.prisma.partnerOfferCard.findMany({
+      where: {
+        isDeleted: false, isEnable: true,
+        product: { isDeleted: false, isEnable: true, productType: { isDeleted: false, isEnable: true }, organization: { isDeleted: false, isEnable: true, isPartner: true } },
+      },
+      select: { currency: true, values: true, product: { select: { productTypeId: true } } },
+      orderBy: { id: 'asc' },
+    });
+    return cards.map((c) => {
+      const v = c.values as Record<string, number | string | undefined>;
+      return {
+        productTypeId: c.product.productTypeId, currency: c.currency,
+        minAmt: v.minAmt ?? 0, maxAmt: v.maxAmt ?? null, minM: v.minM ?? 1, maxM: v.maxM ?? 12,
+        rate: v.rate ?? 0, feePct: v.feePct ?? 0, insPct: v.insPct ?? 0, payType: v.payType ?? null,
+      };
+    });
+  }
 }
 
