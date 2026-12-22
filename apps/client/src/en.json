@@ -350,13 +350,5 @@
  "მოდელი": "Model",
  "გამოშვების წელი": "Year",
  "მდგომარეობა": "Condition",
- "მარკა, მოდელი": "Make, model",
- "რამდენს გადაიხდი": "How much you will pay",
- "სესხის ტიპი": "Loan type",
- "პირველი თვე → ბოლო თვე": "First month \u2192 last month",
- "ძირი": "Principal",
- "პროცენტი ჯამში": "Total interest",
- "დამატებითი ხარჯები": "Additional costs",
- "დამატებითი ხარჯები - საკომისიო და დაზღვევა. თანხები საორიენტაციოა და პარტნიორების ყველაზე ხელსაყრელი პირობით არის დათვლილი.": "Additional costs are the fee and the insurance. The amounts are indicative and counted with the most favourable terms of our partners.",
- "ამ თანხასა და ვალუტაზე პირობები ჯერ არ გვაქვს": "We have no terms for this amount and currency yet"
+ "მარკა, მოდელი": "Make, model"
 }

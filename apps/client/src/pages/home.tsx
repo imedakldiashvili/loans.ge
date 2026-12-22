@@ -5,7 +5,6 @@ import { api } from '../api';
 import { CATEGORIES, OrgLogo, ProductType, useRefs } from '../session';
 import { fmt } from '../ui';
 import logo from '../logo.svg';
-import { Payments } from './payments';
 import { ProductCarousel } from './products';
 
 // Home page (prototype hero, #how, products carousel, .advsec), quick form, partners / terms / about pages.
@@ -273,7 +272,6 @@ export function Home({ onStart, onNew, purpose }: { onStart: (s: Start) => void;
           </div>
         </div>
       </section>
-      <Payments onStart={onStart} />
       <section className="advsec">
         <div className="wrap">
           <h2 className="sec-title">{up(t('უპირატესობები'))}</h2>

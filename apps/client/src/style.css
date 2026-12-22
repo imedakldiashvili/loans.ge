@@ -191,22 +191,11 @@
   @media (prefers-reduced-motion: reduce) { .car-track { scroll-behavior: auto; } .product:hover .product-art, .product:hover .product-photo, .product:focus-within .product-art, .product:focus-within .product-photo { transform: none; } }
 
   .adv { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
-  /* home page sections alternate: hero --bg-soft, products white, how --bg-soft, payments white, advantages --bg-soft (footer: white with its top line) */
-  .pay { background: var(--bg); } .pay + .advsec { background: var(--bg-soft); } .advsec { background: var(--bg); }   /* no terms to count with — no payments section: the advantages white, as before */
+  /* home page sections alternate: hero --bg-soft, products white, how --bg-soft, advantages white (footer: white with its top line) */
+  .advsec { background: var(--bg); }
   .adv div { padding: 24px; border-inline-start: 3px solid var(--green); background: var(--bg-soft); border-radius: 0 8px 8px 0; box-shadow: 0 4px 14px rgba(52,60,92,.05); }
   .adv h3 { font-size: 15px; margin-bottom: 8px; }
   .adv p { margin: 0; color: var(--muted); min-height: 6.4em; } /* 4 ხაზის ადგილი */
-
-  .pay + .advsec .adv div { background: var(--bg); } :root[data-theme="dark"] .pay + .advsec .adv div { background: var(--card); }
-  /* "რამდენს გადაიხდი" (home): the fields on the left, the amounts on the right */
-  .pay-box { display: grid; grid-template-columns: 1fr 1fr; background: var(--bg); border-radius: 4px; box-shadow: 0 6px 24px rgba(52,60,92,.16), 0 1px 4px rgba(52,60,92,.08); overflow: hidden; }
-  .pay-box .calc { padding: 28px; justify-content: flex-start; min-width: 0; } .pay-box .calc > select:last-child { margin-bottom: 0; }
-  .pay-res { padding: 28px; background: var(--bg-soft); display: flex; flex-direction: column; gap: 16px; min-width: 0; } .pay-res .btn { margin-top: auto; }
-  .pay-month { margin: 0; display: grid; } .pay-month span, .pay-month small, .pay-note { color: var(--muted); font-size: 13px; } .pay-month b { color: var(--orange); font-size: 28px; line-height: 1.3; font-variant-numeric: tabular-nums; }
-  .pay-res dl { margin: 0; display: grid; grid-template-columns: 1fr auto; font-variant-numeric: tabular-nums; } .pay-res dt, .pay-res dd { margin: 0; padding: 9px 0; border-top: 1px solid var(--line); } .pay-res dd { text-align: right; font-weight: 600; color: var(--fg); }
-  .pay-res .total { font-weight: 700; font-size: 16px; color: var(--fg); } .pay-note { margin: 0; font-size: 12px; line-height: 1.5; } .pay-none { margin: auto 0; text-align: center; color: var(--muted); }
-  :root[data-theme="dark"] .pay-box { background: var(--card); box-shadow: 0 6px 24px rgba(0,0,0,.45), 0 1px 4px rgba(0,0,0,.3); }
-  @media (max-width: 760px) { .pay-box { grid-template-columns: 1fr; } .pay-box .calc, .pay-res { padding: 20px 16px; } .pay-box .calc .amount { flex-wrap: wrap; } }
 
   .partners { background: var(--bg-soft); min-height: 60vh; }
   .compare { background: var(--bg); }
