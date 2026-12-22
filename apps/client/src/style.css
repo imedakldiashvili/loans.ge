@@ -152,6 +152,7 @@
   .car-btn.car-prev, .car-btn.car-next { position: absolute; z-index: 2; top: calc(50% - 8px); transform: translateY(-50%); box-shadow: 0 4px 14px rgba(20, 30, 60, .14); }
   .car-prev { inset-inline-start: -20px; }
   .car-next { inset-inline-end: -20px; }
+  @media (max-width: 1200px) { .car-prev { inset-inline-start: -12px; } .car-next { inset-inline-end: -12px; } .car-stage .car-btn { width: 32px; height: 32px; } }   /* no room beside the cards: inside the page's 16px edge (it must not scroll sideways) and smaller, so that the cards' text stays clear */
   .car-btn { width: 44px; height: 44px; padding: 0; border-radius: 50%; border: 1px solid var(--line); background: var(--bg); color: var(--fg); display: grid; place-items: center; cursor: pointer; transition: border-color .15s, color .15s; }
   .car-btn:hover { border-color: var(--green); color: var(--green); }
   .car-btn:focus-visible, .car-track:focus-visible, .car-dots button:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
