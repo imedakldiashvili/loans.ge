@@ -4,7 +4,8 @@
 // Source: myauto.ge (api2.myauto.ge/appdata/other_ka.json), taken 2026-12-22: the car makes that had
 // listings on myauto.ge then (115), each with all its models as myauto.ge groups them (a "…-Series" group is
 // kept as its separate models, e.g. BMW X3, X5). To refresh,
-// take that file again and regenerate the list the same way. Shown in alphabetical order whatever the order here.
+// take that file again and regenerate the list the same way (tools/vehicles-from-myauto.py). Shown in
+// alphabetical order whatever the order here; the popular makes (most listings) also on top.
 
 const LIST: Record<string, readonly string[]> = {
   "Acura": ["CL", "CSX", "EL", "ILX", "Integra", "Legend", "MDX", "NSX", "RDX", "RL", "RLX", "RSX", "SLX", "TL", "TLX", "TSX", "ZDX"],
@@ -123,6 +124,9 @@ const LIST: Record<string, readonly string[]> = {
   "ZAZ": ["1102", "1103", "1105", "965", "966", "968M", "969", "Chance", "Froza", "Lanos", "Sens", "Vida"],
   "Zeekr": ["001", "007", "009", "7X", "8X", "9X", "Mix", "X"],
 };
+
+/** The popular makes, shown first (myauto.ge's top 10 by listings, most first). */
+export const VEHICLE_POPULAR_MAKES: readonly string[] = ["Toyota", "Mercedes-Benz", "BMW", "Hyundai", "Tesla", "Ford", "Honda", "Kia", "Lexus", "Chevrolet"];
 
 const abc = (a: string, b: string) => a.localeCompare(b, 'en', { sensitivity: 'base', numeric: true });
 

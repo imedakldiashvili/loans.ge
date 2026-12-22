@@ -6,7 +6,7 @@ import { OtpModal, useAskLogin } from '../auth';
 import { CATEGORIES, OrgLogo, useRefs, useSession } from '../session';
 import { Chevron, fmt, fmtPhone, money } from '../ui';
 import { AmountPicker, Start } from './home';
-import { isVehicleModel, VEHICLE_MAKES, VEHICLE_MODELS } from '@loans/shared';
+import { isVehicleModel, VEHICLE_MAKES, VEHICLE_MODELS, VEHICLE_POPULAR_MAKES } from '@loans/shared';
 
 // Application wizard (prototype #wizard): amount and organisations → (auto loan: the vehicle) → credit history → sector → incomes → banks → personal data.
 // Personal data needs a login (the application belongs to the account); the phone is confirmed with an SMS code
@@ -201,11 +201,21 @@ export function Wizard({ start, onSent }: { start: Start; onSent: (s: Sent) => v
                       <option value="" disabled>
                         {t('აირჩიეთ')}
                       </option>
-                      {VEHICLE_MAKES.map((m) => (
-                        <option key={m} value={m}>
-                          {m}
-                        </option>
-                      ))}
+                      {/* as on myauto.ge: the popular makes first, then every make alphabetically (those again too) */}
+                      <optgroup label={t('პოპულარული')}>
+                        {VEHICLE_POPULAR_MAKES.map((m) => (
+                          <option key={m} value={m}>
+                            {m}
+                          </option>
+                        ))}
+                      </optgroup>
+                      <optgroup label={t('ყველა მარკა')}>
+                        {VEHICLE_MAKES.map((m) => (
+                          <option key={m} value={m}>
+                            {m}
+                          </option>
+                        ))}
+                      </optgroup>
                     </select>
                   </div>
                   <div className="f">
