@@ -41,6 +41,41 @@ export async function api<T>(method: 'GET' | 'POST' | 'PUT' | 'DELETE', path: st
   return json.Data;
 }
 
+const failed = (res: Response, json: { Error?: { Code: string; Message: string; Details: { Field: string; Message: string }[] } | null } | null) => {
+  if (res.status === 401) onUnauthorized();
+  return new ApiError(res.status, json?.Error?.Code ?? 'INTERNAL_ERROR', json?.Error?.Message ?? `შეცდომა (${res.status})`, json?.Error?.Details ?? []);
+};
+const send = async (path: string, init: RequestInit) => {
+  try {
+    return await fetch(path, { credentials: 'same-origin', ...init, headers: { 'Accept-Language': 'ka' } });
+  } catch {
+    throw new ApiError(0, 'NETWORK', 'სერვერთან კავშირი ვერ დამყარდა');
+  }
+};
+
+/** A file upload (multipart, field "File", other values beside it) — same answer and errors as `api`. */
+export async function upload<T>(path: string, file: File, values: Record<string, string> = {}): Promise<T> {
+  const fd = new FormData();
+  for (const [k, v] of Object.entries(values)) fd.append(k, v);
+  fd.append('File', file);
+  const res = await send(path, { method: 'POST', body: fd });
+  const json = await res.json().catch(() => null);
+  if (!json?.IsSuccess) throw failed(res, json);
+  return json.Data as T;
+}
+
+/** Saves a file the API answers with (an error comes as the usual JSON). */
+export async function download(path: string, name: string) {
+  const res = await send(path, { method: 'GET' });
+  if (!res.ok) throw failed(res, await res.json().catch(() => null));
+  const url = URL.createObjectURL(await res.blob());
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 /** Standard actions on a gateway module: /{gateway}/{module}/{action}. */
 export const crud = (gateway: 'partner' | 'public', module: string) => ({
   find: <T>(page: number, size: number, body: object = {}) => api<Page<T>>('POST', `/${gateway}/${module}/find/${page}/${size}`, body),

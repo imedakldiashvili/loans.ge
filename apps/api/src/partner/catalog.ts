@@ -45,9 +45,12 @@ export const products: CrudConfig = {
   },
 };
 
-/** Card values must follow the product type's field schema (admin: /admin/productTypeField). */
-export const validateCardValues = async (prisma: PrismaService, productTypeId: bigint, values: Record<string, unknown>, noTerm: boolean) => {
-  const fields = await prisma.productTypeField.findMany({ where: { productTypeId, isDeleted: false, isEnable: true } });
+/** What an offer is calculated from — a card can't do without these (as far as its type has them). */
+export const requiredCardKeys = (fields: { key: string }[], noTerm: boolean) =>
+  ['rate', 'minAmt', 'maxAmt', ...(noTerm ? [] : ['minM', 'maxM'])].filter((k) => fields.some((f) => f.key === k));
+
+/** Card values against the product type's field schema; returns what is wrong (field: `Values.{key}`). */
+export const checkCardValues = (fields: { key: string; kind: string; options: unknown }[], values: Record<string, unknown>, noTerm: boolean) => {
   const details: { field: string; message: string }[] = [];
   for (const [k, v] of Object.entries(values)) {
     const f = fields.find((x) => x.key === k);
@@ -68,14 +71,29 @@ export const validateCardValues = async (prisma: PrismaService, productTypeId: b
     if (f.kind === 'int' && typeof v === 'number' && !Number.isInteger(v)) details.push({ field: `Values.${k}`, message: 'მთელი რიცხვი' });
     if (f.kind === 'select' && !((f.options as string[] | null) ?? []).includes(String(v))) details.push({ field: `Values.${k}`, message: 'არასწორი ვარიანტი' });
   }
-  // what an offer is calculated from
-  const required = ['rate', 'minAmt', 'maxAmt', ...(noTerm ? [] : ['minM', 'maxM'])].filter((k) => fields.some((f) => f.key === k));
-  for (const k of required) if (typeof values[k] !== 'number') details.push({ field: `Values.${k}`, message: 'სავალდებულოა' });
+  for (const k of requiredCardKeys(fields, noTerm)) if (typeof values[k] !== 'number') details.push({ field: `Values.${k}`, message: 'სავალდებულოა' });
   const n = (k: string) => (typeof values[k] === 'number' ? (values[k] as number) : null);
   if (n('minAmt') !== null && n('maxAmt') !== null && n('maxAmt')! < n('minAmt')!) details.push({ field: 'Values.maxAmt', message: 'მდე < დან' });
   if (n('minM') !== null && n('maxM') !== null && n('maxM')! < n('minM')!) details.push({ field: 'Values.maxM', message: 'მდე < დან' });
+  return details;
+};
+
+/** Card values must follow the product type's field schema (admin: /admin/productTypeField). */
+export const validateCardValues = async (prisma: PrismaService, productTypeId: bigint, values: Record<string, unknown>, noTerm: boolean) => {
+  const fields = await prisma.productTypeField.findMany({ where: { productTypeId, isDeleted: false, isEnable: true } });
+  const details = checkCardValues(fields, values, noTerm);
   if (details.length) throw validation(details);
 };
+
+/** The amounts a card is for: [from, to]. */
+export const cardRange = (values: unknown): [number, number] => {
+  const x = (values ?? {}) as Record<string, unknown>;
+  return [typeof x.minAmt === 'number' ? x.minAmt : 0, typeof x.maxAmt === 'number' ? x.maxAmt : Infinity];
+};
+/** Two cards of one offer type and currency may touch (100–500, 500–1000) but not overlap. */
+export const rangesClash = (a: [number, number], b: [number, number]) => a[0] < b[1] && b[0] < a[1];
+export const clashMessage = (currency: string, [a, b]: [number, number]) =>
+  `თანხის დიაპაზონი ემთხვევა ამავე ტიპის სხვა ${currency} ბარათს (${a}–${b === Infinity ? '∞' : b})`;
 
 export const cards: CrudConfig = {
   gateway: 'partner', module: 'card', model: 'partnerOfferCard',
@@ -94,20 +112,9 @@ export const cards: CrudConfig = {
     if (!ot) throw validation([{ field: 'OfferTypeID', message: 'შეთავაზების ტიპი ვერ მოიძებნა' }]);
     await validateCardValues(prisma, p.productTypeId, d.values as Record<string, unknown>, p.productType.noTerm);
     // a card = an offer: per offer type and currency a product may have several, on different amount ranges (100–500, 500–1000)
-    const range = (v: unknown) => {
-      const x = (v ?? {}) as Record<string, unknown>;
-      return [typeof x.minAmt === 'number' ? x.minAmt : 0, typeof x.maxAmt === 'number' ? x.maxAmt : Infinity];
-    };
-    const [lo, hi] = range(d.values);
     const others = await prisma.partnerOfferCard.findMany({ where: { productId: p.id, offerTypeId: d.offerTypeId as bigint, currency: d.currency as string, isDeleted: false, ...(id ? { id: { not: id } } : {}) } });
-    const clash = others.find((o) => {
-      const [a, b] = range(o.values);
-      return lo < b && a < hi;
-    });
-    if (clash) {
-      const [a, b] = range(clash.values);
-      throw validation([{ field: 'Values.minAmt', message: `თანხის დიაპაზონი ემთხვევა ამავე ტიპის სხვა ${d.currency} ბარათს (${a}–${b === Infinity ? '∞' : b})` }]);
-    }
+    const clash = others.find((o) => rangesClash(cardRange(d.values), cardRange(o.values)));
+    if (clash) throw validation([{ field: 'Values.minAmt', message: clashMessage(d.currency as string, cardRange(clash.values)) }]);
   },
 };
 

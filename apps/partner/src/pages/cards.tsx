@@ -1,9 +1,10 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { crud } from '../api';
+import { crud, download } from '../api';
 import { Chevron, curSym, EditIcon, Switch, usePaged, useToast } from '../ui/ui';
 import { useRefs } from '../session';
+import { CardImport } from './card-import';
 import { CardForm, CardInfo, CopyIcon, DelIcon, errText, removeCard, useProducts } from './products';
 
 // Product cards (back office): every card of the organisation's products in one list. A card = an offer — its terms by
@@ -18,6 +19,8 @@ export function CardsPage() {
   const [prod, setProd] = useState('');
   const [cur, setCur] = useState('');
   const [open, setOpen] = useState<number | null>(null);
+  const [importing, setImporting] = useState(false);
+  const [exporting, setExporting] = useState(false);
   const nav = useNavigate();
   const refresh = () => qc.invalidateQueries({ queryKey: ['products'] });
   const products = q.data ?? [];
@@ -32,10 +35,34 @@ export function CardsPage() {
     <div className="main">
       <div className="top">
         <h2>პროდუქტის ბარათები</h2>
-        <button type="button" className="btn btn-green topbtn" disabled={!products.length} onClick={() => nav('/cards/new')}>
-          + ბარათი
-        </button>
+        <div className="topbtns">
+          {/* the cards as an Excel file: fill it, then import it back */}
+          <button
+            type="button"
+            className="btn btn-ghost"
+            disabled={!products.length || exporting}
+            onClick={async () => {
+              setExporting(true);
+              try {
+                await download('/partner/card/export', `ბარათები-${new Date().toLocaleDateString('sv')}.xlsx`);
+              } catch (e) {
+                toast(errText(e));
+              } finally {
+                setExporting(false);
+              }
+            }}
+          >
+            {exporting ? 'მზადდება…' : 'ექსპორტი'}
+          </button>
+          <button type="button" className="btn btn-ghost" disabled={!products.length} onClick={() => setImporting(true)}>
+            იმპორტი
+          </button>
+          <button type="button" className="btn btn-green" disabled={!products.length} onClick={() => nav('/cards/new')}>
+            + ბარათი
+          </button>
+        </div>
       </div>
+      {importing && <CardImport onClose={() => setImporting(false)} onSaved={refresh} />}
       <div className="srow">
         <select className="fsel" aria-label="პროდუქტი" value={prod} onChange={(e) => setProd(e.target.value)}>
           <option value="">აირჩიე პროდუქტი</option>
