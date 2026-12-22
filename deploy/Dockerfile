@@ -32,3 +32,4 @@ COPY --from=build /app/apps/client/dist /srv/client
 COPY --from=build /app/apps/admin/dist /srv/admin
 COPY --from=build /app/apps/partner/dist /srv/partner
 COPY --from=build /app/apps/otp-viewer/dist /srv/otp
+COPY deploy/soon /srv/soon

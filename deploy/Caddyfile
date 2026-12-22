@@ -1,4 +1,5 @@
 # DOMAIN = test.loans.ge → test.loans.ge (customers), admin., partner., otp. (one-time codes — test servers only; the API drops /dev/* when APP_ENV=production).
+# SITE_DOMAIN = loans.ge → loans.ge and www.loans.ge show the "coming soon" page (deploy/soon) until the site opens.
 # Certificates come from Let's Encrypt automatically (the DNS records must point at this server).
 {
 	email {$ACME_EMAIL}
@@ -43,4 +44,16 @@ otp.{$DOMAIN} {
 		reverse_proxy api:4000
 	}
 	import app otp
+}
+
+# the main domain: a "coming soon" page for now (www. sends to the bare domain)
+www.{$SITE_DOMAIN:loans.ge} {
+	redir https://{$SITE_DOMAIN:loans.ge}{uri}
+}
+
+{$SITE_DOMAIN:loans.ge} {
+	encode gzip
+	root * /srv/soon
+	try_files {path} /index.html
+	file_server
 }

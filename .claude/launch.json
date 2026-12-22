@@ -80,6 +80,47 @@
         "--strictPort"
       ],
       "port": 5180
+    },
+    {
+      "name": "api-local",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "start",
+        "-w",
+        "@loans/api"
+      ],
+      "env": {
+        "PORT": "4010"
+      },
+      "port": 4010
+    },
+    {
+      "name": "client-local",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "-w",
+        "@loans/client"
+      ],
+      "env": {
+        "API_URL": "http://localhost:4010"
+      },
+      "port": 5176
+    },
+    {
+      "name": "soon",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "--yes",
+        "http-server",
+        "deploy/soon",
+        "-p",
+        "5191",
+        "-c-1"
+      ],
+      "port": 5191
     }
   ]
 }

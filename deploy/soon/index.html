@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ka">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>loans.ge - მალე გაიხსნება</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@400;600;700&display=swap">
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #f8fafd; --fg: #343c5c; --muted: #6b7185; --line: #e3e7f1;
+    --green: #5ebb47; --orange: #f47429;
+    --font: "Noto Sans Georgian", "FiraGO", "Helvetica Neue", Arial, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #151826; --fg: #e8ebf5; --muted: #9aa0b8; --line: #2e3450; --green: #6cc955; --orange: #f98a47; }
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font);
+    display: grid; place-items: center; padding: 24px; text-align: center; line-height: 1.6;
+  }
+  main { max-width: 520px; }
+  .logo { width: 120px; height: auto; display: block; margin: 0 auto 28px; }
+  .tag {
+    display: inline-block; padding: 4px 14px; border-radius: 999px; font-size: 13px; font-weight: 600;
+    color: var(--orange); border: 1px solid var(--orange); margin-bottom: 18px;
+  }
+  h1 { font-size: clamp(26px, 5vw, 36px); line-height: 1.25; margin: 0 0 14px; font-weight: 700; }
+  h1 span { color: var(--green); }
+  p { margin: 0; color: var(--muted); font-size: 16px; }
+  .bar { height: 4px; width: 160px; margin: 32px auto 0; border-radius: 4px; background: var(--line); overflow: hidden; }
+  .bar::after {
+    content: ""; display: block; height: 100%; width: 40%; border-radius: 4px; background: var(--green);
+    animation: slide 1.8s ease-in-out infinite alternate;
+  }
+  @keyframes slide { from { transform: translateX(-10%); } to { transform: translateX(160%); } }
+  @media (prefers-reduced-motion: reduce) { .bar::after { animation: none; width: 60%; } }
+  footer { margin-top: 40px; font-size: 13px; color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <img class="logo" src="/logo.svg" alt="loans.ge">
+  <div class="tag">საიტი მზადების პროცესშია</div>
+  <h1>სესხები <span>საუკეთესო პირობებით</span> — მალე</h1>
+  <p>ვქმნით სივრცეს, სადაც ერთი განაცხადით სხვადასხვა ბანკისა და საფინანსო ორგანიზაციის შეთავაზებებს მიიღებთ და შეადარებთ.</p>
+  <div class="bar" aria-hidden="true"></div>
+  <footer>© loans.ge</footer>
+</main>
+</body>
+</html>
