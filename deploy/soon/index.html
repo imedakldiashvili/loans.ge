@@ -32,13 +32,6 @@
   h1 { font-size: clamp(26px, 5vw, 36px); line-height: 1.25; margin: 0 0 14px; font-weight: 700; }
   h1 span { color: var(--green); }
   p { margin: 0; color: var(--muted); font-size: 16px; }
-  .bar { height: 4px; width: 160px; margin: 32px auto 0; border-radius: 4px; background: var(--line); overflow: hidden; }
-  .bar::after {
-    content: ""; display: block; height: 100%; width: 40%; border-radius: 4px; background: var(--green);
-    animation: slide 1.8s ease-in-out infinite alternate;
-  }
-  @keyframes slide { from { transform: translateX(-10%); } to { transform: translateX(160%); } }
-  @media (prefers-reduced-motion: reduce) { .bar::after { animation: none; width: 60%; } }
   footer { margin-top: 40px; font-size: 13px; color: var(--muted); }
 </style>
 </head>
@@ -46,9 +39,8 @@
 <main>
   <img class="logo" src="/logo.svg" alt="loans.ge">
   <div class="tag">საიტი მზადების პროცესშია</div>
-  <h1>სესხები <span>საუკეთესო პირობებით</span> — მალე</h1>
+  <h1>სესხები<br><span>საუკეთესო პირობებით</span><br>მალე</h1>
   <p>ვქმნით სივრცეს, სადაც ერთი განაცხადით სხვადასხვა ბანკისა და საფინანსო ორგანიზაციის შეთავაზებებს მიიღებთ და შეადარებთ.</p>
-  <div class="bar" aria-hidden="true"></div>
   <footer>© loans.ge</footer>
 </main>
 </body>
