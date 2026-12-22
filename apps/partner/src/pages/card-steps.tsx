@@ -5,20 +5,21 @@ import { cardTerms } from './apps';
 import type { CardRow } from './products';
 
 // What a customer pays at every step of the card's amount range, for one term. The step grows with the amount:
-// 100 – 1 000 by 100, 1 000 – 10 000 by 1 000, 10 000 – 100 000 by 10 000 …
+// a tenth of the range's start - 100 – 1 000 by 10, 1 000 – 10 000 by 100, 10 000 – 100 000 by 1 000 … (as on the customer's slider).
 // The numbers are those of a sent offer (cardTerms), so the table and the offer always agree.
 
 const TERMS = [3, 6, 12, 18, 24, 36, 48, 60, 84, 120, 180, 240, 300, 360];
 
-/** The card's range cut at 100, 1 000, 10 000 …: every part with its own step and amounts (an amount on the border — in the lower part only). */
+/** The card's range cut at 100, 1 000, 10 000 …: every part with its own step and all its amounts, both ends included. */
 export const stepBands = (min: number, max: number) => {
   const out: { from: number; to: number; step: number; amounts: number[] }[] = [];
   let from = min > 0 ? min : Math.min(100, max);
-  let step = 1;
-  while (step * 10 <= from) step *= 10;
-  for (; !out.length || from < max; step *= 10) {
-    const to = Math.min(step * 10, max);
-    const amounts = out.length ? [] : [from];
+  let start = 1;
+  while (start * 10 <= from) start *= 10;
+  for (; !out.length || from < max; start *= 10) {
+    const to = Math.min(start * 10, max);
+    const step = Math.max(1, start / 10);
+    const amounts = [from];
     for (let a = (Math.floor(from / step) + 1) * step; a < to; a += step) amounts.push(a);
     if (to > from) amounts.push(to);
     out.push({ from, to, step, amounts });
@@ -32,6 +33,8 @@ export function CardSteps({ k }: { k: CardRow }) {
   const min = v.MinAmt ?? 0;
   const max = v.MaxAmt ?? 0;
   const [term, setTerm] = useState(0);
+  // the ranges are long (up to 91 rows): one is open at a time, the first one to begin with
+  const [open, setOpen] = useState(0);
   if (max <= 0 || max < min) return null;
 
   const card = { Values: k.Values as Record<string, number> };
@@ -40,7 +43,7 @@ export function CardSteps({ k }: { k: CardRow }) {
   const terms = [...new Set([minM, ...TERMS.filter((m) => m > minM && m < maxM), maxM])];
   const months = terms.includes(term) ? term : terms.reduce((a, b) => (Math.abs(b - 12) < Math.abs(a - 12) ? b : a));
   const cur = curSym(k.Currency);
-  const bands = stepBands(min, max).map((b) => ({ ...b, rows: b.amounts.map((a) => cardTerms(card, a, months)) }));
+  const bands = stepBands(min, max).map((b, i) => ({ ...b, rows: i === open ? b.amounts.map((a) => cardTerms(card, a, months)) : [] }));
 
   return (
     <div className="steps">
@@ -68,12 +71,17 @@ export function CardSteps({ k }: { k: CardRow }) {
             </tr>
           </thead>
           <tbody>
-            {bands.map((b) => (
+            {bands.map((b, i) => (
               <Fragment key={b.from}>
                 <tr className="band">
                   <th scope="rowgroup" colSpan={5}>
-                    {b.from < b.to ? `${fmt(b.from)} - ${fmt(b.to)}` : fmt(b.to)} {cur}
-                    {b.amounts.length > 1 && <span>ბიჯი {fmt(b.step)} {cur}</span>}
+                    <button type="button" aria-expanded={i === open} onClick={() => setOpen(i === open ? -1 : i)}>
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d="M9 6l6 6-6 6" />
+                      </svg>
+                      {b.from < b.to ? `${fmt(b.from)} - ${fmt(b.to)}` : fmt(b.to)} {cur}
+                      {b.from < b.to && <span>ბიჯი {fmt(b.step)} {cur}</span>}
+                    </button>
                   </th>
                 </tr>
                 {b.rows.map((r) => (

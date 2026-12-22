@@ -134,8 +134,10 @@
   .steps thead th { position: sticky; top: 0; background: var(--bg-soft); color: var(--muted); font-size: 12px; font-weight: 600; white-space: normal; vertical-align: bottom; }
   .steps tbody tr { border-top: 1px solid var(--line); } .steps tbody th { font-weight: 600; } .steps td.hi { font-weight: 600; }
   .steps tr.band th { background: var(--bg-soft); color: var(--green); font-weight: 700; } .steps tr.band span { margin-left: 10px; color: var(--muted); font-weight: 400; font-size: 12px; }
+  .steps tr.band th { padding: 0; } .steps tr.band button { display: flex; align-items: center; gap: 6px; width: 100%; padding: 10px 12px; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; } .steps tr.band button:focus-visible { outline: 2px solid var(--green); outline-offset: -2px; }
+  .steps tr.band svg { width: 14px; height: 14px; flex: none; transition: transform .15s; } .steps tr.band [aria-expanded="true"] svg { transform: rotate(90deg); }
   .steps > small { color: var(--muted); font-size: 12px; }
-  @media (max-width: 640px) { .det.cards:has(.steps) { padding-inline: 16px; } .steps th, .steps td { padding: 8px 6px; } .steps table { font-size: 12px; } .steps thead th { font-size: 11px; } .steps tbody tr:not(.band) th { position: sticky; left: 0; background: var(--card); } }   /* a phone: the amount stays in view while the table is scrolled sideways */
+  @media (max-width: 640px) { .det.cards:has(.steps) { padding-inline: 16px; } .steps th:not([colspan]), .steps td { padding: 8px 6px; } .steps table { font-size: 12px; } .steps thead th { font-size: 11px; } .steps tbody tr:not(.band) th { position: sticky; left: 0; background: var(--card); } }   /* a phone: the amount stays in view while the table is scrolled sideways */
   .topbtn { justify-self: end; }
   .topbtns { justify-self: end; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
   /* cards from an Excel file: what the file would change */
