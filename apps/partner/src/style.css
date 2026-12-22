@@ -126,6 +126,15 @@
   .prow.pr4.crd { grid-template-columns: 40px minmax(0, 1fr) auto auto 40px; }   /* ბარათის რიგი: ჩართვა, ასლი, რედაქტირება, წაშლა */
   .prow.crd .pinfo b.prod + b { font-weight: 500; font-size: 14px; }   /* ზემოთ პროდუქტი, ქვემოთ შეთავაზების ტიპი */
   .det.cards > .pinfo { display: grid; gap: 4px; } .det.cards > .pinfo small { color: var(--muted); font-size: 13px; } .det.cards > .pinfo small.extra { color: var(--fg); }
+  /* a card's payments at every step of its amount range */
+  .steps { padding: 14px 0 16px; display: grid; gap: 10px; } .steps .srow { align-items: end; } .steps label { display: grid; gap: 4px; font-size: 12px; color: var(--muted); }
+  .steps .tw { overflow: auto; max-height: 420px; border: 1px solid var(--line); border-radius: 6px; }
+  .steps table { width: 100%; border-collapse: collapse; font-size: 13px; color: var(--fg); font-variant-numeric: tabular-nums; }
+  .steps th, .steps td { padding: 8px 12px; text-align: right; white-space: nowrap; } .steps th:first-child, .steps td:first-child { text-align: left; }
+  .steps thead th { position: sticky; top: 0; background: var(--bg-soft); color: var(--muted); font-size: 12px; font-weight: 600; white-space: normal; vertical-align: bottom; }
+  .steps tbody tr { border-top: 1px solid var(--line); } .steps tbody th { font-weight: 600; } .steps td.hi { font-weight: 600; }
+  .steps > small { color: var(--muted); font-size: 12px; }
+  @media (max-width: 640px) { .det.cards:has(.steps) { padding-inline: 16px; } .steps th, .steps td { padding: 8px 8px; } .steps th:nth-child(3), .steps td:nth-child(3) { display: none; } }   /* a phone: without the costs, so that the total fits */
   .topbtn { justify-self: end; }
   .topbtns { justify-self: end; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
   /* cards from an Excel file: what the file would change */

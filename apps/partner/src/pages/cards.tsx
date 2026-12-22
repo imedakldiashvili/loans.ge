@@ -5,6 +5,7 @@ import { crud, download } from '../api';
 import { Chevron, curSym, EditIcon, Switch, usePaged, useToast } from '../ui/ui';
 import { useRefs } from '../session';
 import { CardImport } from './card-import';
+import { CardSteps } from './card-steps';
 import { CardForm, CardInfo, CopyIcon, DelIcon, errText, removeCard, useProducts } from './products';
 
 // Product cards (back office): every card of the organisation's products in one list. A card = an offer — its terms by
@@ -127,6 +128,7 @@ export function CardsPage() {
             {open === k.ID && (
               <div className="det cards">
                 <CardInfo p={p} k={k} part="rest" />
+                <CardSteps k={k} />
               </div>
             )}
           </div>

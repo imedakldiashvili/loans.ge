@@ -1,5 +1,5 @@
 import { n, t, up } from '../i18n';
-import { calcOffer } from '@loans/shared';
+import { calcOfferRow, monthlyText } from '@loans/shared';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { api, ApiError } from '../api';
@@ -87,17 +87,17 @@ function CompareView({ a, onBack, reload }: { a: App; onBack: () => void; reload
   // one column per offer; an organisation without an offer (waiting / rejected) — one empty column; the chosen ones move to the left
   // counts = columns: every offer is one (an organisation may have sent several), an organisation without one — one
   const count = (k: Kind) => a.Orgs.filter((o) => kindOf(o) === k).reduce((n, o) => n + Math.max(1, o.Offers.length), 0);
-  type Col = { o: AppOrg; of: OfferRow | null; key: string; c: ReturnType<typeof calcOffer> | null };
+  type Col = { o: AppOrg; of: OfferRow | null; key: string; c: ReturnType<typeof calcOfferRow> | null };
   const cols = FILTERS.flatMap(([k]) => (filter.includes(k) ? a.Orgs.filter((o) => kindOf(o) === k) : []))
     .flatMap((o): Col[] =>
       o.Offers.length
-        ? o.Offers.map((of) => ({ o, of, key: `of-${of.ID}`, c: calcOffer({ amount: of.Amount, months: of.Months, rate: of.Rate, fee: of.Fee, insMonth: of.InsMonth })! }))
+        ? o.Offers.map((of) => ({ o, of, key: `of-${of.ID}`, c: calcOfferRow(of)! }))
         : [{ o, of: null, key: `org-${o.ID}`, c: null }],
     )
     .sort((x, y) => Number(!!chosen(y.of)) - Number(!!chosen(x.of)));
   const dense = cols.length >= 5;
   // a value of every column ("—" where there is no offer); the best one is marked among the offers only
-  const row = (label: string, val: (x: Col) => number | undefined, f: (v: number) => string, best = false, cls = '') => {
+  const row = (label: string, val: (x: Col) => number | undefined, f: (v: number, x: Col) => string, best = false, cls = '') => {
     const vals = cols.map((x) => (x.of ? val(x) : undefined));
     const nums = vals.filter((v): v is number => v !== undefined);
     const min = Math.min(...nums);
@@ -107,7 +107,7 @@ function CompareView({ a, onBack, reload }: { a: App; onBack: () => void; reload
         <td>{t(label)}</td>
         {vals.map((v, i) => (
           <td key={cols[i].key} className={[mark && v === min ? 'best' : '', v === undefined ? 'none' : '', chosen(cols[i].of)].filter(Boolean).join(' ') || undefined}>
-            {v === undefined ? '-' : f(v)}
+            {v === undefined ? '-' : f(v, cols[i])}
           </td>
         ))}
       </tr>
@@ -181,7 +181,7 @@ function CompareView({ a, onBack, reload }: { a: App; onBack: () => void; reload
                 {row('წლიური განაკვეთი', (x) => x.of?.Rate, (v) => `${v}%`, true)}
                 {row('ეფექტური პროცენტი', (x) => x.c?.eff, (v) => `${v}%`, true)}
                 {row('ერთჯერადი საკომისიოები', (x) => x.of?.Fee, m, true)}
-                {row('ყოველთვიური გადასახადი', (x) => x.c?.monthly, m, true)}
+                {row('ყოველთვიური გადასახადი', (x) => x.c?.monthly, (_v, x) => monthlyText(x.c, m), true)}
                 {row('სულ გადასახდელი პროცენტი', (x) => x.c?.interest, m, true)}
                 {row('სულ გადასახდელი დაზღვევა', (x) => x.c?.insTotal, m, true)}
                 {row('სულ ძირის გარდა გადასახდელი', (x) => x.c?.costTotal, m, true)}

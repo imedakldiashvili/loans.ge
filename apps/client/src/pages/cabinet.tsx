@@ -1,5 +1,5 @@
 import { lang, n, refName, t, up } from '../i18n';
-import { calcOffer } from '@loans/shared';
+import { calcOfferRow, monthlyText } from '@loans/shared';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -19,6 +19,8 @@ export interface OfferRow {
   Rate: number;
   Fee: number;
   InsMonth: number;
+  /** the card's values when it was sent (e.g. PayType) */
+  Values?: Record<string, unknown> | null;
   /** the customer chose this offer */
   ChosenOn?: string | null;
 }
@@ -589,7 +591,7 @@ function AppDetails({ a }: { a: App }) {
 }
 
 /** One organisation's answer: offer terms, accept / decline (prototype offerModal). */
-type CmpX = { of: OfferRow; c: NonNullable<ReturnType<typeof calcOffer>> };
+type CmpX = { of: OfferRow; c: NonNullable<ReturnType<typeof calcOfferRow>> };
 const cmpMoney = (v: number, x: CmpX) => money(v, x.of.Currency);
 /** Rows of the comparison table: label, value, format, mark the lowest, row class (as on the comparison page). */
 const CMP_ROWS: [string, (x: CmpX) => number, (v: number, x: CmpX) => string, boolean, string?][] = [
@@ -598,7 +600,7 @@ const CMP_ROWS: [string, (x: CmpX) => number, (v: number, x: CmpX) => string, bo
   ['წლიური განაკვეთი', (x) => x.of.Rate, (v) => `${v}%`, true],
   ['ეფექტური პროცენტი', (x) => x.c.eff, (v) => `${v}%`, true],
   ['ერთჯერადი საკომისიოები', (x) => x.of.Fee, cmpMoney, true],
-  ['ყოველთვიური გადასახადი', (x) => x.c.monthly, cmpMoney, true],
+  ['ყოველთვიური გადასახადი', (x) => x.c.monthly, (_v, x) => monthlyText(x.c, (v) => cmpMoney(v, x)), true],
   ['სულ გადასახდელი პროცენტი', (x) => x.c.interest, cmpMoney, true],
   ['სულ გადასახდელი დაზღვევა', (x) => x.c.insTotal, cmpMoney, true],
   ['სულ ძირის გარდა გადასახდელი', (x) => x.c.costTotal, cmpMoney, true],
@@ -608,8 +610,8 @@ const CMP_ROWS: [string, (x: CmpX) => number, (v: number, x: CmpX) => string, bo
 /** One organisation's offer(s): one — label / value; several — the comparison table. */
 export function OfferModal({ o, onClose }: { o: AppOrg; onClose: () => void }) {
   const s = useStatus();
-  const offers = o.Offers.map((of) => ({ of, c: calcOffer({ amount: of.Amount, months: of.Months, rate: of.Rate, fee: of.Fee, insMonth: of.InsMonth }) })).filter(
-    (x): x is { of: OfferRow; c: NonNullable<ReturnType<typeof calcOffer>> } => !!x.c,
+  const offers = o.Offers.map((of) => ({ of, c: calcOfferRow(of) })).filter(
+    (x): x is { of: OfferRow; c: NonNullable<ReturnType<typeof calcOfferRow>> } => !!x.c,
   );
   const many = offers.length > 1;
   const any = offers.length > 0;

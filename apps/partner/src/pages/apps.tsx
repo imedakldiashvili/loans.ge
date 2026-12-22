@@ -1,4 +1,4 @@
-import { calcOffer } from '@loans/shared';
+import { calcOffer, calcOfferRow, isDeclining, monthlyText } from '@loans/shared';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -42,6 +42,8 @@ interface OfferRow {
   Rate: number;
   Fee: number;
   InsMonth: number;
+  /** the card's values when it was sent (e.g. PayType) */
+  Values?: Record<string, unknown> | null;
   CreatedOn: string;
   /** the customer chose this one (several offers — the customer picks) */
   ChosenOn: string | null;
@@ -92,15 +94,16 @@ const ACTOR: Record<string, string> = { customer: 'მომხმარებ�
 const applicantName = (r: Rec) => (r.IsMasked ? '' : `${r.Application.Pid ? r.Application.Pid + ' · ' : ''}${r.Application.FirstName} ${r.Application.LastName}`);
 const money = (n: number, cur: string) => `${fmt(n)} ${curSym(cur)}`;
 
-/** Offer terms a card gives for this application — the same rule as the API (amount within the card, term by amount). */
-export const cardTerms = (card: Card, amountAsked: number) => {
+/** Offer terms a card gives for this application — the same rule as the API (amount within the card, term by amount
+ *  unless given). */
+export const cardTerms = (card: Pick<Card, 'Values'>, amountAsked: number, monthsAsked?: number) => {
   const v = card.Values as Record<string, number>;
   const amount = Math.min(Math.max(amountAsked, v.MinAmt ?? 0), v.MaxAmt ?? amountAsked);
-  const base = amount <= 3000 ? 12 : amount <= 50000 ? 36 : 120;
+  const base = monthsAsked ?? (amount <= 3000 ? 12 : amount <= 50000 ? 36 : 120);
   const months = Math.min(Math.max(base, v.MinM ?? 1), v.MaxM ?? 12);
   const fee = Math.round((amount * (v.FeePct ?? 0)) / 100);
   const insMonth = Math.round((amount * (v.InsPct ?? 0)) / 100);
-  return { amount, months, rate: v.Rate ?? 0, fee, insMonth, calc: calcOffer({ amount, months, rate: v.Rate ?? 0, fee, insMonth }) };
+  return { amount, months, rate: v.Rate ?? 0, fee, insMonth, calc: calcOffer({ amount, months, rate: v.Rate ?? 0, fee, insMonth, declining: isDeclining(card.Values) }) };
 };
 
 export function AppsPage() {
@@ -548,7 +551,7 @@ const OffersRO = ({ offers, status, st }: { offers: OfferRow[]; status: string; 
   return (
     <div className="tpl ro">
       {rows.map(({ t, i }, k) => {
-        const c = calcOffer({ amount: t.Amount, months: t.Months, rate: t.Rate, fee: t.Fee, insMonth: t.InsMonth });
+        const c = calcOfferRow(t);
         // the customer chose another offer of this record — said so (grey, ✕)
         const notChosen = ['accepted', 'done'].includes(status) && !t.ChosenOn;
         return (
@@ -560,7 +563,7 @@ const OffersRO = ({ offers, status, st }: { offers: OfferRow[]; status: string; 
                 {t.ChosenOn ? '✓ მომხმარებელმა აირჩია' : notChosen ? '✕ მომხმარებელმა არ აირჩია' : 'შეთავაზება'}
               </b>
               <em>
-                {money(t.Amount, t.Currency)} · {t.Rate}% · {t.Months} თვე · თვეში <strong>{money(c?.monthly ?? 0, t.Currency)}</strong>
+                {money(t.Amount, t.Currency)} · {t.Rate}% · {t.Months} თვე · თვეში <strong>{monthlyText(c, (x) => money(x, t.Currency))}</strong>
               </em>
             </div>
           </Fragment>
@@ -659,7 +662,7 @@ function OfferForm({ d, offerTypes, h4, busy, onSend, onClose }: { d: Detail; of
               <i />
               <b>{name(c)}</b>
               <em>
-                {t.rate}% · {t.months} თვე · თვეში <strong>{money(t.calc?.monthly ?? 0, c.Currency)}</strong>
+                {t.rate}% · {t.months} თვე · თვეში <strong>{monthlyText(t.calc, (x) => money(x, c.Currency))}</strong>
               </em>
             </label>
           );

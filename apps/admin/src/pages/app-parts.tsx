@@ -1,4 +1,4 @@
-import { calcOffer } from '@loans/shared';
+import { calcOfferRow, monthlyText } from '@loans/shared';
 import { useEffect, useState } from 'react';
 import { Base } from '../api/client';
 import { useAll } from '../api/hooks';
@@ -16,6 +16,8 @@ export interface Offer {
   Rate: number;
   Fee: number;
   InsMonth: number;
+  /** the card's values when it was sent (e.g. PayType) */
+  Values?: Record<string, unknown> | null;
   CreatedOn: string;
   /** the customer chose this one (an organisation may have sent several) */
   ChosenOn?: string | null;
@@ -325,12 +327,12 @@ export function OfferTable({ app, o, st, opts = {} }: { app: Application; o: App
   // the customer answered (an offer chosen): the chosen columns first, a line, then the ones not chosen — the numbers keep the sending order
   const answered = ['accepted', 'done'].includes(o.Status) && o.Offers.some((t) => t.ChosenOn);
   const cols = (o.Offers.length ? o.Offers : [null])
-    .map((t, n) => ({ t, n, c: t ? calcOffer({ amount: t.Amount, months: t.Months, rate: t.Rate, fee: t.Fee, insMonth: t.InsMonth }) : null }))
+    .map((t, n) => ({ t, n, c: t ? calcOfferRow(t) : null }))
     .sort((a, b) => (answered ? Number(!a.t?.ChosenOn) - Number(!b.t?.ChosenOn) : 0));
   const sepAt = answered ? cols.findIndex((x) => !x.t?.ChosenOn) : -1;
   const sep = (i: number) => (i === sepAt ? 'of-sep' : undefined);
   type Col = (typeof cols)[number];
-  const row = (label: string, get: (x: Col) => number | null | undefined, f: (v: number) => string, best?: 'min' | 'max', cls = '') => {
+  const row = (label: string, get: (x: Col) => number | null | undefined, f: (v: number, x: Col) => string, best?: 'min' | 'max', cls = '') => {
     const vals = cols.map(get);
     const nums = vals.filter((v): v is number => typeof v === 'number');
     const bestV = best && nums.length > 1 ? (best === 'max' ? Math.max(...nums) : Math.min(...nums)) : null;
@@ -340,7 +342,7 @@ export function OfferTable({ app, o, st, opts = {} }: { app: Application; o: App
         <td>{label}</td>
         {vals.map((v, i) => (
           <td key={i} className={[bestV !== null && v === bestV && !allSame ? 'best' : '', sep(i) ?? ''].join(' ').trim()}>
-            {v === null || v === undefined ? '-' : f(v)}
+            {v === null || v === undefined ? '-' : f(v, cols[i])}
           </td>
         ))}
       </tr>
@@ -394,7 +396,7 @@ export function OfferTable({ app, o, st, opts = {} }: { app: Application; o: App
           {row('წლიური განაკვეთი', (x) => x.t?.Rate, (v) => `${v}%`, 'min')}
           {row('ეფექტური პროცენტი', (x) => x.c?.eff, (v) => `${v}%`, 'min')}
           {row('ერთჯერადი საკომისიო', (x) => x.t?.Fee, m, 'min')}
-          {row('ყოველთვიური გადასახადი', (x) => x.c?.monthly, m, 'min')}
+          {row('ყოველთვიური გადასახადი', (x) => x.c?.monthly, (_v, x) => monthlyText(x.c, m), 'min')}
           {row('სულ გადასახდელი პროცენტი', (x) => x.c?.interest, m, 'min')}
           {row('სულ გადასახდელი დაზღვევა', (x) => x.c?.insTotal, m, 'min')}
           {row('სულ გადასახდელი', (x) => x.c?.total, m, 'min', 'total')}

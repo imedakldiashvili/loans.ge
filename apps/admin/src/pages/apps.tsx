@@ -1,4 +1,4 @@
-import { calcOffer } from '@loans/shared';
+import { calcOfferRow, monthlyText } from '@loans/shared';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -297,12 +297,12 @@ export function ComparePage() {
   const list = a ? CMP_F.flatMap((f) => (filter.includes(f.key) ? a.Orgs.filter((o) => f.has(o)) : [])) : [];
   const T = list.map((o) => {
     const t = o.Offers[0] ?? null;
-    return { o, t, c: t ? calcOffer({ amount: t.Amount, months: t.Months, rate: t.Rate, fee: t.Fee, insMonth: t.InsMonth }) : null };
+    return { o, t, c: t ? calcOfferRow(t) : null };
   });
   type Row = (typeof T)[number];
   const dense = list.length >= 5;
   const m = (v: number) => money(Math.round(v), a?.Currency);
-  const row = (label: string, get: (x: Row) => number | null | undefined, f: (v: number) => string, best?: boolean, cls = '') => {
+  const row = (label: string, get: (x: Row) => number | null | undefined, f: (v: number, x: Row) => string, best?: boolean, cls = '') => {
     const vals = T.map(get);
     const nums = vals.filter((v): v is number => typeof v === 'number');
     const bv = best && nums.length ? Math.min(...nums) : null;
@@ -312,7 +312,7 @@ export function ComparePage() {
         <td>{label}</td>
         {vals.map((v, i) => (
           <td key={i} className={bv !== null && v === bv && many ? 'best' : ''}>
-            {typeof v === 'number' ? f(v) : '-'}
+            {typeof v === 'number' ? f(v, T[i]) : '-'}
           </td>
         ))}
         <td className="fill" />
@@ -381,7 +381,7 @@ export function ComparePage() {
                     {row('წლიური განაკვეთი', (x) => x.t?.Rate, (v) => `${v}%`, true)}
                     {row('ეფექტური პროცენტი', (x) => x.c?.eff, (v) => `${v}%`, true)}
                     {row('ერთჯერადი საკომისიოები', (x) => x.t?.Fee, m, true)}
-                    {row('ყოველთვიური გადასახადი', (x) => x.c?.monthly, m, true)}
+                    {row('ყოველთვიური გადასახადი', (x) => x.c?.monthly, (_v, x) => monthlyText(x.c, m), true)}
                     {row('სულ გადასახდელი პროცენტი', (x) => x.c?.interest, m, true)}
                     {row('სულ გადასახდელი დაზღვევა', (x) => x.c?.insTotal, m, true)}
                     {row('სულ ძირის გარდა გადასახდელი', (x) => x.c?.costTotal, m, true)}
