@@ -59,7 +59,7 @@ export interface Application extends Base {
   Incomes: { Src: string; Amount: number }[] | null;
   Banks: ({ Name: string; Services?: string[] } | string)[] | null;
   /** auto loan: the vehicle to buy */
-  Vehicle?: { Condition: 'new' | 'used'; Make: string; Model: string; Year: number; PowerHp: number } | null;
+  Vehicle?: { Condition: 'new' | 'used'; Make: string; Model: string; Year: number } | null;
   Orgs: AppOrg[];
   State?: 'active' | 'done';
   StatusCounts?: { Status: string; Count: number }[];

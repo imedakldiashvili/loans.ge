@@ -54,7 +54,7 @@ export interface App {
   Incomes: { Src: string; Amount: number }[] | null;
   Banks: string[] | null;
   /** auto loan: the vehicle to buy */
-  Vehicle?: { Condition: 'new' | 'used'; Make: string; Model: string; Year: number; PowerHp: number } | null;
+  Vehicle?: { Condition: 'new' | 'used'; Make: string; Model: string; Year: number } | null;
   Orgs: AppOrg[];
 }
 type Found = Page<App> & { Counts: { Active: number; Done: number; Complete: number; Cancelled: number } };
@@ -574,7 +574,7 @@ function AppDetails({ a }: { a: App }) {
           ['უბანი / სოფელი', n(districts.find((d) => d.ID === a.DistrictID)) || a.Village || ''],
           ['მობილური ნომერი', a.Phone ? fmtPhone(a.Phone) : ''],
         ])}
-        {a.Vehicle && sec('ავტომობილი', [['მდგომარეობა', a.Vehicle.Condition === 'new' ? t('ახალი') : t('მეორადი')], ['მარკა, მოდელი', `${a.Vehicle.Make} ${a.Vehicle.Model}`], ['გამოშვების წელი', String(a.Vehicle.Year)], ['სიმძლავრე', `${a.Vehicle.PowerHp} ${t('ცხ.ძ.')}`]])}
+        {a.Vehicle && sec('ავტომობილი', [['მდგომარეობა', a.Vehicle.Condition === 'new' ? t('ახალი') : t('მეორადი')], ['მარკა, მოდელი', `${a.Vehicle.Make} ${a.Vehicle.Model}`], ['გამოშვების წელი', String(a.Vehicle.Year)]])}
         {sec('საკრედიტო ისტორია', [['სტატუსი', refName(creditHistory, a.CreditHistory)]])}
         {sec('ფინანსური მდგომარეობა', [
           ['საქმიანობის სფერო', refName(sectors, a.Sector)],

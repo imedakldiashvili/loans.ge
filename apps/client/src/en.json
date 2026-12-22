@@ -35,6 +35,8 @@
  "ფინანსური მდგომარეობა": "Financial status",
  "საქმიანობის სფერო": "Field of activity",
  "აირჩიეთ": "Select",
+ "ჯერ აირჩიეთ მარკა": "Choose the make first",
+ "შეიყვანეთ წელი": "Enter the year",
  "კერძო სექტორი": "Private sector",
  "საჯარო სექტორი": "Public sector",
  "თვითდასაქმებული": "Self-employed",
@@ -347,9 +349,6 @@
  "მარკა": "Make",
  "მოდელი": "Model",
  "გამოშვების წელი": "Year",
- "სიმძლავრე (ცხ.ძ.)": "Power (hp)",
- "სიმძლავრე": "Power",
- "ცხ.ძ.": "hp",
  "მდგომარეობა": "Condition",
  "მარკა, მოდელი": "Make, model"
 }

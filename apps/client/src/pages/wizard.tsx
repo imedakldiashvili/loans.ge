@@ -6,6 +6,7 @@ import { OtpModal, useAskLogin } from '../auth';
 import { CATEGORIES, OrgLogo, useRefs, useSession } from '../session';
 import { Chevron, fmt, fmtPhone, money } from '../ui';
 import { AmountPicker, Start } from './home';
+import { isVehicleModel, VEHICLE_MAKES, VEHICLE_MODELS } from '@loans/shared';
 
 // Application wizard (prototype #wizard): amount and organisations → (auto loan: the vehicle) → credit history → sector → incomes → banks → personal data.
 // Personal data needs a login (the application belongs to the account); the phone is confirmed with an SMS code
@@ -22,8 +23,6 @@ export interface Sent {
 type StepKey = 'amount' | 'vehicle' | 'credit' | 'sector' | 'incomes' | 'banks' | 'personal';
 const AUTO_LOAN = 'auto_loan';
 const stepsFor = (code: string): StepKey[] => ['amount', ...(code === AUTO_LOAN ? (['vehicle'] as const) : []), 'credit', 'sector', 'incomes', 'banks', 'personal'];
-/** Makes offered in the vehicle step (any other can be typed). */
-const MAKES = ['Toyota', 'Mercedes-Benz', 'BMW', 'Hyundai', 'Lexus', 'Ford', 'Honda', 'Kia', 'Nissan', 'Volkswagen', 'Subaru', 'Mitsubishi', 'Audi', 'Chevrolet', 'Opel', 'Mazda', 'Jeep', 'Porsche', 'Tesla', 'BYD'];
 
 export function Wizard({ start, onSent }: { start: Start; onSent: (s: Sent) => void }) {
   const { me } = useSession();
@@ -46,10 +45,9 @@ export function Wizard({ start, onSent }: { start: Start; onSent: (s: Sent) => v
   const steps = stepsFor(pt.Code);
   const STEPS = steps.length;
   const key = steps[step - 1];
-  const [car, setCar] = useState({ condition: '', make: '', model: '', year: '', powerHp: '' });
+  const [car, setCar] = useState({ condition: '', make: '', model: '', year: '' });
   const thisYear = new Date().getFullYear();
   const carYear = Number(car.year);
-  const carPower = Number(car.powerHp);
 
   const total = Object.values(incomes).reduce((t, v) => t + (Number(v) || 0), 0);
   const cityDistricts = refs.districts.filter((d) => String(d.CityID) === p.city);
@@ -65,7 +63,7 @@ export function Wizard({ start, onSent }: { start: Start; onSent: (s: Sent) => v
   const valid = (n: number) => {
     const k = steps[n - 1];
     return k === 'amount' ? amt.amount > 0 && orgs.length > 0
-    : k === 'vehicle' ? !!car.condition && !!car.make.trim() && !!car.model.trim() && Number.isInteger(carYear) && carYear >= 1950 && carYear <= thisYear + 1 && Number.isInteger(carPower) && carPower >= 1 && carPower <= 2000
+    : k === 'vehicle' ? !!car.condition && isVehicleModel(car.make, car.model) && Number.isInteger(carYear) && carYear >= 1950 && carYear <= thisYear + 1
     : k === 'credit' ? !!credit
     : k === 'sector' ? !!sector
     : k === 'incomes' ? Object.keys(incomes).length > 0
@@ -109,7 +107,7 @@ export function Wizard({ start, onSent }: { start: Start; onSent: (s: Sent) => v
   const body = (code?: { ref: Ref; code: string }) => ({
     ProductTypeID: pt.ID, Amount: amt.amount, Currency: amt.currency, CreditHistory: credit, Sector: sector,
     Incomes: Object.entries(incomes).map(([Src, v]) => ({ Src, Amount: Number(v) || 0 })), Banks: banks, OrganizationIDs: orgs,
-    Vehicle: steps.includes('vehicle') ? { Condition: car.condition, Make: car.make.trim(), Model: car.model.trim(), Year: carYear, PowerHp: carPower } : null,
+    Vehicle: steps.includes('vehicle') ? { Condition: car.condition, Make: car.make, Model: car.model, Year: carYear } : null,
     Pid: p.pid, FirstName: p.first.trim(), LastName: p.last.trim(), BirthDate: p.dob, Phone: p.phone,
     CityID: Number(p.city), DistrictID: p.district ? Number(p.district) : null, Village: p.village.trim() || null,
     ...(code ? { Otp: { ID: code.ref.ID, UID: code.ref.UID, Code: code.code } } : {}),
@@ -198,26 +196,36 @@ export function Wizard({ start, onSent }: { start: Start; onSent: (s: Sent) => v
                 <div className="f-grid">
                   <div className="f">
                     <label htmlFor="carMake">{t('მარკა')}</label>
-                    <input type="text" id="carMake" list="carMakes" maxLength={60} autoComplete="off" placeholder="Toyota" value={car.make} onChange={(e) => setCar({ ...car, make: e.target.value })} />
-                    <datalist id="carMakes">
-                      {MAKES.map((m) => (
-                        <option key={m} value={m} />
+                    {/* none chosen at first; choosing a make clears the model */}
+                    <select id="carMake" required value={car.make} onChange={(e) => setCar({ ...car, make: e.target.value, model: '' })}>
+                      <option value="" disabled>
+                        {t('აირჩიეთ')}
+                      </option>
+                      {VEHICLE_MAKES.map((m) => (
+                        <option key={m} value={m}>
+                          {m}
+                        </option>
                       ))}
-                    </datalist>
+                    </select>
                   </div>
                   <div className="f">
                     <label htmlFor="carModel">{t('მოდელი')}</label>
-                    <input type="text" id="carModel" maxLength={60} autoComplete="off" placeholder="Prius" value={car.model} onChange={(e) => setCar({ ...car, model: e.target.value })} />
+                    {/* the chosen make's models; until a make is chosen it stays closed */}
+                    <select id="carModel" required disabled={!car.make} value={car.model} onChange={(e) => setCar({ ...car, model: e.target.value })}>
+                      <option value="" disabled>
+                        {car.make ? t('აირჩიეთ') : t('ჯერ აირჩიეთ მარკა')}
+                      </option>
+                      {(VEHICLE_MODELS[car.make] ?? []).map((m) => (
+                        <option key={m} value={m}>
+                          {m}
+                        </option>
+                      ))}
+                    </select>
                   </div>
                   <div className="f">
                     <label htmlFor="carYear">{t('გამოშვების წელი')}</label>
-                    <input type="text" id="carYear" inputMode="numeric" maxLength={4} placeholder={String(thisYear - 5)} value={car.year} onChange={(e) => setCar({ ...car, year: e.target.value.replace(/\D/g, '').slice(0, 4) })} />
+                    <input type="text" id="carYear" inputMode="numeric" maxLength={4} placeholder={t('შეიყვანეთ წელი')} value={car.year} onChange={(e) => setCar({ ...car, year: e.target.value.replace(/\D/g, '').slice(0, 4) })} />
                     {car.year.length === 4 && (carYear < 1950 || carYear > thisYear + 1) && <span className="f-err">{`1950 – ${thisYear + 1}`}</span>}
-                  </div>
-                  <div className="f">
-                    <label htmlFor="carPower">{t('სიმძლავრე (ცხ.ძ.)')}</label>
-                    <input type="text" id="carPower" inputMode="numeric" maxLength={4} placeholder="150" value={car.powerHp} onChange={(e) => setCar({ ...car, powerHp: e.target.value.replace(/\D/g, '').slice(0, 4) })} />
-                    {!!car.powerHp && (carPower < 1 || carPower > 2000) && <span className="f-err">1 – 2000</span>}
                   </div>
                 </div>
               </div>

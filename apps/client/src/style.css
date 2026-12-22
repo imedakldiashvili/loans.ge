@@ -346,6 +346,7 @@
     background: var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23808080' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 16px center; }
   .f select:focus { outline: 2px solid var(--green); outline-offset: 0; border-color: var(--green); }
   .f select:invalid { color: var(--muted); }
+  .f select:disabled { background-color: var(--bg-soft); color: var(--muted); cursor: not-allowed; }
   .f input { width: 100%; font: inherit; font-size: 15px; padding: 11px 14px; border: 1px solid var(--line); border-radius: 4px; background: var(--bg); color: var(--fg); }
   .f input:focus { outline: 2px solid var(--green); outline-offset: 0; border-color: var(--green); }
   .f input:disabled { background: var(--bg-soft); color: var(--muted); cursor: not-allowed; }

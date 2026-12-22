@@ -69,13 +69,17 @@ ok(add2.status === 200, 'second application with the account phone and a new cod
 // ── auto loan: the vehicle is required there and kept; the other loans drop it
 const auto = await prisma.productType.findFirst({ where: { code: 'auto_loan' } });
 const autoOrg = orgs.find((o) => o.IsPartner && o.ProductTypes.some((x) => x.ProductTypeID === Number(auto.id)));
-const vehicle = { Condition: 'used', Make: 'Toyota', Model: 'Prius', Year: 2015, PowerHp: 136 };
+const vehicle = { Condition: 'used', Make: 'Toyota', Model: 'Prius', Year: 2015 };
 if (autoOrg) {
   const autoBody = { ...body, ProductTypeID: Number(auto.id), Amount: 5000, OrganizationIDs: [autoOrg.ID] };
   const noCar = await call('POST', '/client/application/add', await withCode(autoBody));
   ok(noCar.status === 400 && noCar.json.Error.Details.some((d) => d.Field === 'Vehicle'), 'auto loan without the vehicle → 400', noCar.json);
   const badYear = await call('POST', '/client/application/add', await withCode({ ...autoBody, Vehicle: { ...vehicle, Year: 1900 } }));
   ok(badYear.status === 400, 'auto loan: a year before 1950 → 400');
+  const badMake = await call('POST', '/client/application/add', await withCode({ ...autoBody, Vehicle: { ...vehicle, Make: 'Zaporozhets' } }));
+  ok(badMake.status === 400, 'auto loan: a make not on the list → 400', badMake.json);
+  const badModel = await call('POST', '/client/application/add', await withCode({ ...autoBody, Vehicle: { ...vehicle, Model: 'Golf' } }));
+  ok(badModel.status === 400, "auto loan: a model not the make's → 400", badModel.json);
   const car = await call('POST', '/client/application/add', await withCode({ ...autoBody, Vehicle: vehicle }));
   ok(car.status === 200, 'auto loan with the vehicle sent', car.json);
   const carDet = (await call('GET', `/client/application/detail/${car.json.Data.ID}/${car.json.Data.UID}`)).json.Data;

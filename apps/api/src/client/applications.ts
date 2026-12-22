@@ -1,4 +1,5 @@
 import { Body, Controller, Get, Injectable, Param, ParseIntPipe, Post, Put } from '@nestjs/common';
+import { isVehicleModel, VEHICLE_MAKES } from '@loans/shared';
 import { Prisma } from '@prisma/client';
 import { z } from 'zod';
 import { parseLogin } from '../auth/auth.service';
@@ -44,8 +45,10 @@ const addSchema = z.object({
       make: z.string().trim().min(1, 'მიუთითე მარკა').max(60),
       model: z.string().trim().min(1, 'მიუთითე მოდელი').max(60),
       year: z.coerce.number().int().min(1950, 'წელი 1950-დან').max(new Date().getFullYear() + 1, 'წელი მომავალში'),
-      powerHp: z.coerce.number().int().min(1, 'მიუთითე სიმძლავრე').max(2000, 'მაქსიმუმ 2000 ცხ.ძ.'),
     })
+    // make and model only from the list (shared vehicles.ts — the site's dropdowns)
+    .refine((v) => VEHICLE_MAKES.includes(v.make), { path: ['make'], message: 'აირჩიე მარკა სიიდან' })
+    .refine((v) => !VEHICLE_MAKES.includes(v.make) || isVehicleModel(v.make, v.model), { path: ['model'], message: 'აირჩიე მოდელი სიიდან' })
     .nullable()
     .default(null),
   organizationIds: z.array(z.coerce.bigint()).min(1, 'აირჩიე მინიმუმ ერთი ორგანიზაცია'),
