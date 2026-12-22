@@ -1,5 +1,5 @@
 import { n, t, up } from '../i18n';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api, Ref } from '../api';
 import { OtpModal, useAskLogin } from '../auth';
@@ -29,6 +29,24 @@ export function Wizard({ start, onSent }: { start: Start; onSent: (s: Sent) => v
   const go = useNavigate();
   const askLogin = useAskLogin();
   const refs = useRefs();
+  // the line between the popular makes and the rest: as many ─ as fill the make field's width (the open list is that wide)
+  const makeRef = useRef<HTMLSelectElement>(null);
+  const [sepLine, setSepLine] = useState('─'.repeat(20));
+  useEffect(() => {
+    const el = makeRef.current;
+    if (!el) return;
+    const fit = () => {
+      const ctx = document.createElement('canvas').getContext('2d');
+      if (!ctx || !el.clientWidth) return;
+      ctx.font = getComputedStyle(el).font;
+      const w = ctx.measureText('─').width || 8;
+      setSepLine('─'.repeat(Math.max(10, Math.floor((el.clientWidth - 16) / w))));
+    };
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(el);
+    return () => ro.disconnect();
+  });
   const [step, setStep] = useState(1);
   // the amount: the first step, with the organisations that lend it (as the quick form had it), starting from what the start brought
   const [amt, setAmt] = useState({ amount: start.amount, currency: start.currency });
@@ -197,25 +215,24 @@ export function Wizard({ start, onSent }: { start: Start; onSent: (s: Sent) => v
                   <div className="f">
                     <label htmlFor="carMake">{t('მარკა')}</label>
                     {/* none chosen at first; choosing a make clears the model */}
-                    <select id="carMake" required value={car.make} onChange={(e) => setCar({ ...car, make: e.target.value, model: '' })}>
+                    <select id="carMake" ref={makeRef} required value={car.make} onChange={(e) => setCar({ ...car, make: e.target.value, model: '' })}>
                       <option value="" disabled>
                         {t('აირჩიეთ')}
                       </option>
-                      {/* as on myauto.ge: the popular makes first, then every make alphabetically (those again too) */}
-                      <optgroup label={t('პოპულარული')}>
-                        {VEHICLE_POPULAR_MAKES.map((m) => (
-                          <option key={m} value={m}>
-                            {m}
-                          </option>
-                        ))}
-                      </optgroup>
-                      <optgroup label={t('ყველა მარკა')}>
-                        {VEHICLE_MAKES.map((m) => (
-                          <option key={m} value={m}>
-                            {m}
-                          </option>
-                        ))}
-                      </optgroup>
+                      {/* as on myauto.ge: the popular makes first, a light line (a disabled option: the browser draws an <hr> in a select black, whatever its style), then every make alphabetically (those again too) */}
+                      {VEHICLE_POPULAR_MAKES.map((m) => (
+                        <option key={`top-${m}`} value={m}>
+                          {m}
+                        </option>
+                      ))}
+                      <option disabled value="-" className="opt-sep" aria-hidden="true">
+                        {sepLine}
+                      </option>
+                      {VEHICLE_MAKES.map((m) => (
+                        <option key={m} value={m}>
+                          {m}
+                        </option>
+                      ))}
                     </select>
                   </div>
                   <div className="f">

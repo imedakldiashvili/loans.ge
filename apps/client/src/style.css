@@ -136,7 +136,7 @@
 
   .steps { display: grid; grid-template-columns: repeat(2, 1fr); gap: 30px; max-width: 770px; margin: 60px auto 0; }
   .step { position: relative; background: var(--bg); border-radius: 4px; box-shadow: 0 6px 24px rgba(52,60,92,.16), 0 1px 4px rgba(52,60,92,.08); padding: 75px 20px 40px; text-align: center; }
-  :root[data-theme="dark"] .step { box-shadow: 0 6px 24px rgba(0,0,0,.45), 0 1px 4px rgba(0,0,0,.3); }
+  :root[data-theme="dark"] .step { background: var(--card); box-shadow: 0 6px 24px rgba(0,0,0,.45), 0 1px 4px rgba(0,0,0,.3); }
   .step .num { position: absolute; top: -35px; left: 50%; transform: translateX(-50%); width: 90px; height: 70px; border-radius: 4px; display: grid; place-items: center; color: #fff; font-size: 30px; font-weight: 600; font-variant-numeric: tabular-nums; }
   .step .n1 { background: var(--orange); }
   .step .n2 { background: var(--green); }
@@ -145,7 +145,8 @@
 
 
   /* Products carousel (home, under "აირჩიე საუკეთესო შეთავაზება"): 3 cards → 2 → 1, scroll-snap, arrows and page dots */
-  .products { background: var(--bg-soft); }
+  .products { background: var(--bg); }
+  #how { background: var(--bg-soft); }
   .car-stage { position: relative; }
   /* the arrows sit on the cards' left and right edges, halfway down the cards (the track's 28px bottom padding left out) */
   .car-btn.car-prev, .car-btn.car-next { position: absolute; z-index: 2; top: calc(50% - 8px); transform: translateY(-50%); box-shadow: 0 4px 14px rgba(20, 30, 60, .14); }
@@ -189,7 +190,7 @@
   @media (prefers-reduced-motion: reduce) { .car-track { scroll-behavior: auto; } .product:hover .product-art, .product:hover .product-photo, .product:focus-within .product-art, .product:focus-within .product-photo { transform: none; } }
 
   .adv { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
-  /* home page sections alternate: hero --bg-soft, how white, products --bg-soft, advantages white (footer: white with its top line) */
+  /* home page sections alternate: hero --bg-soft, products white, how --bg-soft, advantages white (footer: white with its top line) */
   .advsec { background: var(--bg); }
   .adv div { padding: 24px; border-inline-start: 3px solid var(--green); background: var(--bg-soft); border-radius: 0 8px 8px 0; box-shadow: 0 4px 14px rgba(52,60,92,.05); }
   .adv h3 { font-size: 15px; margin-bottom: 8px; }
@@ -346,6 +347,9 @@
     background: var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23808080' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 16px center; }
   .f select:focus { outline: 2px solid var(--green); outline-offset: 0; border-color: var(--green); }
   .f select:invalid { color: var(--muted); }
+  /* the line between the popular makes and the full list (a disabled option): light, like the fields' borders */
+  .f select option.opt-sep { color: #c3c8d6; }
+  :root[data-theme="dark"] .f select option.opt-sep { color: #4a5170; }
   .f select:disabled { background-color: var(--bg-soft); color: var(--muted); cursor: not-allowed; }
   .f input { width: 100%; font: inherit; font-size: 15px; padding: 11px 14px; border: 1px solid var(--line); border-radius: 4px; background: var(--bg); color: var(--fg); }
   .f input:focus { outline: 2px solid var(--green); outline-offset: 0; border-color: var(--green); }

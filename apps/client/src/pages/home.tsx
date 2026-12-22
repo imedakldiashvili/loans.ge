@@ -253,6 +253,8 @@ export function Home({ onStart, onNew, purpose }: { onStart: (s: Start) => void;
           </div>
         </div>
       </section>
+      {/* every loan with its picture and text, in a carousel, right under the hero; a card starts the application with that loan */}
+      <ProductCarousel onStart={onStart} />
       <section id="how">
         <div className="wrap">
           <h2 className="sec-title">{up(t('აირჩიე საუკეთესო შეთავაზება'))}</h2>
@@ -270,8 +272,6 @@ export function Home({ onStart, onNew, purpose }: { onStart: (s: Start) => void;
           </div>
         </div>
       </section>
-      {/* every loan with its picture and text, in a carousel; a card starts the application with that loan */}
-      <ProductCarousel onStart={onStart} />
       <section className="advsec">
         <div className="wrap">
           <h2 className="sec-title">{up(t('უპირატესობები'))}</h2>
