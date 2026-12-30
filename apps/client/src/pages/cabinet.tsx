@@ -291,13 +291,13 @@ const byOffers = (items: App[]) => {
 
 function AppCard({ a, expanded, onCompare }: { a: App; expanded: boolean; onCompare: () => void }) {
   const qc = useQueryClient();
-  const nav = useNavigate();
   const s = useStatus();
   const { cities, districts } = useRefs();
   const [open, setOpen] = useState(expanded);
   const [closed, setClosed] = useState<Set<string>>(new Set(GROUP_ORDER.filter((k) => !OPEN_GROUPS.includes(k))));
   const [offer, setOffer] = useState<AppOrg | null>(null);
   const [cancel, setCancel] = useState(false);
+  const [detail, setDetail] = useState(false);
   const refresh = () => qc.invalidateQueries({ queryKey: ['apps'] });
   const isClosed = a.Orgs.every((o) => !o.Next.length);
   // offers: how many organisations sent one, of how many it was sent to (2/10); an answer awaited while one is in "offer"
@@ -305,8 +305,6 @@ function AppCard({ a, expanded, onCompare }: { a: App; expanded: boolean; onComp
   const waiting = a.Orgs.some((o) => o.Status === 'offer' && o.Offers.length > 0);
   // closed without any offer accepted (nothing completed) — the application is cancelled
   const isCancelled = isClosed && !a.Orgs.some((o) => s.categoryOf(o.Status) === 'complete');
-  // offers waiting for the customer's answer are answered in the comparison (choose / cancel, then send)
-  const answerable = a.Orgs.filter((o) => s.acceptOf(o) && o.Offers.length);
   const declineOrg = async (o: AppOrg) => {
     const to = s.cancelOf(o);
     if (!to) return;
@@ -397,7 +395,6 @@ function AppCard({ a, expanded, onCompare }: { a: App; expanded: boolean; onComp
                 {isOpen && (
                   <div className="cab-stat-list">
                     {list.map((o) => {
-                      const can = answerable.includes(o);
                       return (
                       <div key={o.ID} className="cab-det-row">
                         <OrgLogo org={o.Organization} />
@@ -422,7 +419,8 @@ function AppCard({ a, expanded, onCompare }: { a: App; expanded: boolean; onComp
                               {I.eye}
                             </button>
                           )}
-                          {!can && s.cancelOf(o) && (
+                          {/* cancel — in every status that can still be cancelled, "offer sent" included */}
+                          {s.cancelOf(o) && (
                             <button type="button" className="cab-ico o-ico danger" title={t('გაუქმება')} aria-label={t('გაუქმება')} onClick={() => declineOrg(o)}>
                               {I.x}
                             </button>
@@ -436,12 +434,14 @@ function AppCard({ a, expanded, onCompare }: { a: App; expanded: boolean; onComp
               </div>
             );
           })}
-          {/* last in the expanded part: the detailed view (its own page) — the words, centred */}
+          {/* last in the expanded part: the detailed view — opens and folds here, in the card */}
           <div className="cab-det-foot-view">
-            <button type="button" className="cab-view-link" onClick={() => nav(`/cabinet/view/${a.ID}/${a.UID}`)}>
+            <button type="button" className="cab-view-link" aria-expanded={detail} onClick={() => setDetail(!detail)}>
               {t('დეტალური ნახვა')}
+              <Chevron />
             </button>
           </div>
+          {detail && <AppDetailInline a={a} onStop={() => setCancel(true)} />}
         </div>
       )}
       {/* expand / fold: a line of its own at the bottom of the card */}
@@ -500,51 +500,25 @@ function CancelModal({ a, onClose, onDone }: { a: App; onClose: () => void; onDo
   );
 }
 
-/** /cabinet/view/{id}/{uid}: the application as sent — read only, on its own page; top right (in progress) stopping it. */
-export function AppView({ id, uid, onBack }: { id: number; uid: string; onBack: () => void }) {
-  const qc = useQueryClient();
-  const q = useQuery({ queryKey: ['app', id], queryFn: () => api<App>('GET', `/client/application/detail/${id}/${uid}`) });
-  const [cancel, setCancel] = useState(false);
-  if (!q.data) return <section className="cabinet app-view"><div className="wrap"><p className="cab-group-empty">{t(q.isError ? 'შეცდომა' : 'იტვირთება…')}</p></div></section>;
+/** The application in detail, inside its card (the list has only a summary: the details are loaded when opened);
+ *  in progress — stopping the application under it. */
+function AppDetailInline({ a: sum, onStop }: { a: App; onStop: () => void }) {
+  const q = useQuery({ queryKey: ['app', sum.ID], queryFn: () => api<App>('GET', `/client/application/detail/${sum.ID}/${sum.UID}`) });
+  if (!q.data) return <p className="cab-group-empty">{t(q.isError ? 'შეცდომა' : 'იტვირთება…')}</p>;
   const a = q.data;
   const isClosed = a.Orgs.every((o) => !o.Next.length);
   return (
-    <section className="cabinet app-view">
-      <div className="wrap">
-        {/* « back, the application (product · amount) to its right */}
-        <div className="view-head">
-          <button type="button" className="btn btn-ghost" onClick={onBack}>
-            « {t('უკან')}
+    <div className="app-view cab-detail">
+      <AppDetails a={a} />
+      {!isClosed && (
+        <div className="view-stop-row">
+          <button type="button" className="btn btn-ghost view-stop" onClick={onStop}>
+            {I.timer}
+            {t('განაცხადის შეწყვეტა')}
           </button>
-          <h3 className="view-title">
-            {n(a.ProductType)} · {money(a.Amount, a.Currency)}
-          </h3>
         </div>
-        <div className="view-page">
-          <AppDetails a={a} />
-        </div>
-        {/* in progress: stopping the application — under the form, a line of its own, centred */}
-        {!isClosed && (
-          <div className="view-stop-row">
-            <button type="button" className="btn btn-ghost view-stop" onClick={() => setCancel(true)}>
-              {I.timer}
-              {t('განაცხადის შეწყვეტა')}
-            </button>
-          </div>
-        )}
-      </div>
-      {cancel && (
-        <CancelModal
-          a={a}
-          onClose={() => setCancel(false)}
-          onDone={() => {
-            setCancel(false);
-            void qc.invalidateQueries({ queryKey: ['apps'] });
-            onBack();
-          }}
-        />
       )}
-    </section>
+    </div>
   );
 }
 

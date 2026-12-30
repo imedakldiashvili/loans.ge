@@ -677,7 +677,7 @@
   .cab-menu-list { position: absolute; right: 0; top: 36px; z-index: 5; min-width: 230px; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; box-shadow: 0 8px 20px rgba(52,60,92,.14); padding: 4px; }
   .cab-menu-list button { display: block; width: 100%; text-align: start; white-space: nowrap; font: inherit; font-size: 13px; color: var(--fg); background: none; border: 0; border-radius: 4px; padding: 8px 10px; cursor: pointer; }
   .cab-menu-list button:hover { background: var(--bg-soft); }
-  /* the application in detail — its own page (/cabinet/view/…) */
+  /* the application in detail — opened in its card */
   .app-view .view-head { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 16px; margin-bottom: 18px; } .app-view .view-head .view-title { margin: 0; }
   .app-view .view-stop-row { display: flex; justify-content: center; margin-top: 18px; }   /* stopping the application: under the form, centred */
   /* red words and frame, a little smaller; a light red fill on hover */
@@ -1041,6 +1041,9 @@
   .cab-det .meta { flex: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; }
   .cab-det-foot-view { display: flex; justify-content: center; padding: 10px 18px 0; margin-inline: -18px; border-top: 1px solid var(--line); }   /* a line above it, as under the person / place */
   .cab-view-link { border: 1px solid var(--line); background: transparent; padding: 5px 14px; font: inherit; font-size: 12px; font-weight: 600; color: var(--fg); cursor: pointer; border-radius: 6px; }   /* smaller, no background of its own: the card's shows through */
+  .cab-view-link { display: inline-flex; align-items: center; gap: 6px; }   /* the detailed view opens in the card: a chevron that turns */
+  .cab-view-link svg { width: 14px; height: 14px; transition: transform .15s; } .cab-view-link[aria-expanded="true"] svg { transform: rotate(180deg); }
+  .cab-detail { padding: 14px 0 4px; }   /* the application in detail, under its button */
   .cab-view-link:hover { border-color: var(--muted); } .cab-view-link:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }   /* the detailed view: at the bottom of the expanded part, on the right */
   .cab-det .meta .when { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
   /* the loan on the left, the amount on the right */
