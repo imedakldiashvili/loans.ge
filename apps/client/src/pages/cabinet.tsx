@@ -416,9 +416,12 @@ function AppCard({ a, expanded, onCompare }: { a: App; expanded: boolean; onComp
                         </span>
                         <div className="cab-acts">
                           <Countdown o={o} />
-                          <button type="button" className="cab-ico o-ico" title={t('ნახვა')} aria-label={t('ნახვა')} onClick={() => setOffer(o)}>
-                            {I.eye}
-                          </button>
+                          {/* the offer view — only when there is an offer to see */}
+                          {o.Offers.length > 0 && (
+                            <button type="button" className="cab-ico o-ico" title={t('ნახვა')} aria-label={t('ნახვა')} onClick={() => setOffer(o)}>
+                              {I.eye}
+                            </button>
+                          )}
                           {!can && s.cancelOf(o) && (
                             <button type="button" className="cab-ico o-ico danger" title={t('გაუქმება')} aria-label={t('გაუქმება')} onClick={() => declineOrg(o)}>
                               {I.x}
