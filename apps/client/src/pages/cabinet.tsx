@@ -335,7 +335,7 @@ function AppCard({ a, expanded, onCompare }: { a: App; expanded: boolean; onComp
             <button
               type="button"
               className={`recv-offers ${isClosed ? (isCancelled ? 'st-off' : 'st-done') : 'st-on'}${waiting ? ' wait' : ''}${received ? '' : ' none'}`}
-              title={t(waiting ? 'პასუხს ელოდება' : 'შეთავაზებები')}
+              title={t(waiting ? 'პასუხს ელოდება' : 'შეთავაზებების შედარება')}
               disabled={!received}
               onClick={onCompare}
             >
@@ -344,7 +344,7 @@ function AppCard({ a, expanded, onCompare }: { a: App; expanded: boolean; onComp
                 <path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z" />
                 <path d="M14 3v6h6M9 13h6M9 17h4" />
               </svg>
-              <span>{t('შეთავაზებები')}</span>
+              <span>{t('შეთავაზებების შედარება')}</span>
               <b>
                 {received}/{a.Orgs.length}
               </b>

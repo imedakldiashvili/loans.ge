@@ -467,6 +467,7 @@
   .userbtn[hidden], .login[hidden] { display: none !important; }
   .usermenu .userbtn { color: var(--green); background: none; } /* signed in: the icon green, the usual frame, no background */
   .usermenu .userbtn:hover { background: var(--bg-soft); }
+  .usermenu .userbtn svg { fill: currentColor; }   /* the figure all green (filled), the button and its frame not */
   .logout { margin-inline-start: -20px; } /* სახელთან ახლოს — 8px დაშორება */
   .logout[hidden] { display: none !important; }
   /* the user menu (signed in): under the user icon — the cabinet, the profile, logging out, each with an icon */
@@ -474,6 +475,7 @@
   .um-pop { position: absolute; top: calc(100% + 8px); right: 0; z-index: 30; min-width: 200px; padding: 6px; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 10px 30px rgba(0, 0, 0, .14); display: grid; }
   .um-pop a, .um-pop .um-out { display: flex; align-items: center; gap: 8px; padding: 9px 10px; border: 0; border-radius: 6px; background: none; font: inherit; font-size: 13px; color: var(--fg); text-align: start; cursor: pointer; }
   .um-pop a:hover, .um-pop .um-out:hover { background: var(--bg-soft); }
+  .um-pop .um-name { min-width: 0; max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }   /* the user's name in place of "profile": a long one is cut */
   .um-pop .um-out { margin-top: 4px; border-top: 1px solid var(--line); border-radius: 0 0 6px 6px; color: var(--muted); }
   .um-pop svg { width: 16px; height: 16px; flex: none; color: var(--muted); }
   /* the language: the current flag, the languages in a menu under it */
